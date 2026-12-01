@@ -1,180 +1,185 @@
-import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle, PlusCircle, Search, Users } from "lucide-react";
+import { ArrowRight, Briefcase, Building2, HeartPulse, Home, LifeBuoy, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import type { Business, HomeStats } from "@/types";
+import { BusinessCard } from "@/modules/business/business-card";
+import { LISTING_FEE_LABEL } from "@/modules/business/payment.service";
+import type { Business } from "@/types";
 import { CategoryFilter } from "./category-filter";
 import { HeroSection } from "./hero-section";
 import { homeService } from "./home.service";
-import { HomeContent } from "./home-content";
-import { StatsSection } from "./stats-section";
 
-const DEFAULT_STATS: HomeStats = { totalMembers: 500, totalBusinesses: 0, totalCategories: 0 };
-
-const HOW_IT_WORKS = [
+const TILES = [
   {
-    step: "01",
-    icon: PlusCircle,
-    title: "List Your Business",
-    desc: "Submit your business details and get listed in the community directory within 24 hours.",
+    title: "Directory",
+    sub: "Browse all",
+    to: "/directory",
+    icon: Building2,
+    tone: "bg-blue-50 text-blue-600",
   },
   {
-    step: "02",
-    icon: Search,
-    title: "Discover Businesses",
-    desc: "Browse hundreds of verified community businesses across all categories.",
+    title: "Jobs",
+    sub: "Find or post",
+    to: "/jobs",
+    icon: Briefcase,
+    tone: "bg-amber-50 text-amber-600",
   },
   {
-    step: "03",
-    icon: Users,
-    title: "Connect & Grow",
-    desc: "Build relationships, post jobs, and collaborate with fellow community members.",
+    title: "Real Estate",
+    sub: "Agents & homes",
+    to: "/directory?category=Real%20Estate",
+    icon: Home,
+    tone: "bg-indigo-50 text-indigo-600",
+  },
+  {
+    title: "Health",
+    sub: "Doctors, clinics",
+    to: "/directory?category=Health",
+    icon: HeartPulse,
+    tone: "bg-emerald-50 text-emerald-600",
   },
 ];
 
-const FEATURES = ["Free to list", "Verified community", "Direct contact", "Job postings"];
-
 export default function HomePage() {
   const [businesses, setBusinesses] = useState<Business[]>([]);
-  const [stats, setStats] = useState<HomeStats>(DEFAULT_STATS);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([homeService.getBusinesses(), homeService.getStats()])
-      .then(([bizList, statsData]) => {
-        setBusinesses(bizList);
-        setStats(statsData);
-      })
+    homeService
+      .getBusinesses()
+      .then(setBusinesses)
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
   return (
-    <div className="flex flex-col bg-white">
-      {/* Hero */}
+    <div className="flex flex-col bg-secondary/50">
       <HeroSection />
 
-      {/* Stats bar */}
-      <StatsSection stats={stats} loading={loading} />
-
-      {/* Categories */}
-      <CategoryFilter />
-
-      {/* Recently Added */}
-      <section className="py-14 sm:py-20 bg-secondary">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex items-end justify-between">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground">Recently Added</h2>
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                Newest businesses joining our community
+      {/* List your business + quick tiles */}
+      <section className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div className="relative flex min-h-[92px] items-center justify-between gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-accent via-white to-accent px-4 py-5 md:block md:min-h-0 md:p-8">
+            <div className="relative z-10 min-w-0 flex-1 md:max-w-[70%] md:flex-none">
+              <p className="text-xs font-bold uppercase tracking-wider text-primary">Featured</p>
+              <h2 className="mt-0.5 text-base font-extrabold text-foreground md:mt-1 md:text-2xl">
+                List Your Business
+              </h2>
+              <p className="mt-1 hidden text-sm text-muted-foreground md:block">
+                Get discovered by community customers every day. One-time {LISTING_FEE_LABEL} fee.
               </p>
+              <Link to="/add-business" className="md:mt-4 md:inline-block">
+                <Button className="mt-2 h-10 px-4 md:mt-0">
+                  Get Started <ArrowRight className="ml-1 hidden h-4 w-4 md:block" />
+                </Button>
+              </Link>
             </div>
-            <Link
-              to="/directory"
-              className="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline underline-offset-2"
-            >
-              Show all <ArrowRight size={15} />
-            </Link>
+            <Building2 className="pointer-events-none absolute -bottom-3 -right-2 h-20 w-20 text-primary/15 md:-bottom-4 md:-right-4 md:h-40 md:w-40" />
           </div>
 
-          <HomeContent latestBusinesses={businesses.slice(0, 4)} loading={loading} />
-
-          <div className="mt-8 text-center sm:hidden">
-            <Link to="/directory">
-              <Button variant="outline" className="rounded-full border-border">
-                Show all businesses <ArrowRight size={15} className="ml-1.5" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="py-14 sm:py-20 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-3">How it works</h2>
-            <p className="text-muted-foreground max-w-md mx-auto text-sm">
-              Joining the SKLPS community directory is simple, free, and instant.
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
-            {HOW_IT_WORKS.map((s, i) => (
-              <motion.div
-                key={s.step}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1, duration: 0.45 }}
-                viewport={{ once: true }}
-                className="flex flex-col items-center text-center"
+          <div className="grid grid-cols-2 gap-3">
+            {TILES.map(({ title, sub, to, icon: Icon, tone }) => (
+              <Link
+                key={title}
+                to={to}
+                className="group flex items-center gap-3 rounded-2xl border border-border bg-white p-3.5 transition-all hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-sm sm:p-4"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl mb-5 bg-accent">
-                  <s.icon className="h-6 w-6 text-primary" />
-                </div>
-                <span className="text-xs font-semibold tracking-widest uppercase mb-2 text-primary">
-                  Step {s.step}
+                <span
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}
+                >
+                  <Icon className="h-5 w-5" />
                 </span>
-                <h3 className="text-base font-bold text-foreground mb-2">{s.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">{s.desc}</p>
-              </motion.div>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold text-foreground">{title}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{sub}</span>
+                </span>
+                <ArrowRight className="hidden h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block" />
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA banner */}
-      <section className="py-16 sm:py-24 bg-primary">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">
-              Ready to get discovered?
-            </h2>
-            <p className="text-white/80 text-base sm:text-lg mb-10 max-w-lg mx-auto">
-              Join the community businesses already growing with the SKLPS Directory.
-            </p>
-            <div className="flex flex-wrap gap-4 justify-center mb-10">
-              <Link to="/add-business">
-                <Button
-                  size="lg"
-                  className="rounded-full font-semibold px-8 bg-white text-primary hover:bg-white/90"
-                >
-                  <PlusCircle className="mr-2 h-5 w-5" />
-                  Add Your Business
-                </Button>
-              </Link>
-              <Link to="/directory">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="rounded-full font-semibold px-8 border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
-                >
-                  Browse Directory
-                </Button>
-              </Link>
-            </div>
-            <div className="flex flex-wrap justify-center gap-6">
-              {FEATURES.map((f) => (
-                <span key={f} className="flex items-center gap-1.5 text-sm text-white/75">
-                  <CheckCircle className="h-4 w-4 text-white/50" />
-                  {f}
-                </span>
+      {/* Featured businesses */}
+      <section className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <div className="rounded-2xl border border-border bg-white p-5 sm:p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="text-base font-bold text-foreground sm:text-lg">Featured Businesses</h2>
+            <Link to="/directory" className="text-sm font-medium text-primary hover:underline">
+              Browse all
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="flex gap-4 overflow-hidden">
+              {["a", "b", "c", "d"].map((key) => (
+                <div
+                  key={key}
+                  className="h-64 w-[300px] shrink-0 animate-pulse rounded-xl bg-muted"
+                />
               ))}
             </div>
-          </motion.div>
+          ) : businesses.length > 0 ? (
+            <div
+              className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 pt-1 sm:-mx-6 sm:px-6"
+              style={{ scrollbarWidth: "none" }}
+            >
+              {businesses.slice(0, 12).map((business, i) => (
+                <div
+                  key={business._id}
+                  className="flex w-[calc(100%-20px)] max-w-[300px] shrink-0 snap-start flex-col md:w-[300px] md:max-w-none [&>*]:flex-1"
+                >
+                  <BusinessCard business={business} index={i} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="py-10 text-center text-sm text-muted-foreground">
+              No businesses added yet. Be the first!
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* Popular categories */}
+      <CategoryFilter />
+
+      {/* Own a business? */}
+      <section className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-white p-5 sm:flex-row sm:p-6 sm:items-center">
+          <div>
+            <h2 className="text-lg font-extrabold text-foreground">Own a business?</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Get listed in the SKLPS directory for a one-time {LISTING_FEE_LABEL} fee and reach
+              customers across the samaj.
+            </p>
+          </div>
+          <Link to="/add-business" className="shrink-0">
+            <Button className="h-10 gap-1.5 px-5 font-semibold">
+              <Plus className="h-4 w-4" />
+              Add Your Business
+            </Button>
+          </Link>
+        </div>
+      </section>
+
+      {/* Need help? */}
+      <section className="mx-auto w-full max-w-7xl px-4 pb-10 pt-5 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-4 rounded-2xl border border-border bg-white p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-base font-bold text-foreground sm:text-lg">
+              Need help? Talk to us
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Questions about listing your business, payment or jobs? We are here to help.
+            </p>
+          </div>
+          <Link to="/support" className="shrink-0">
+            <Button variant="outline" className="h-10 gap-1.5 px-5">
+              <LifeBuoy className="h-4 w-4" />
+              Contact Support
+            </Button>
+          </Link>
         </div>
       </section>
     </div>

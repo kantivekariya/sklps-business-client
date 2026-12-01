@@ -1,4 +1,4 @@
-import api from "@/services/api-client";
+import api, { userAuthHeader } from "@/services/api-client";
 import { API_ENDPOINTS } from "@/services/api-endpoints";
 import type { Business } from "@/types";
 
@@ -13,7 +13,7 @@ export const businessService = {
   create: (formData: FormData) =>
     api
       .post<Business>(API_ENDPOINTS.BUSINESS_CREATE, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
+        headers: { "Content-Type": "multipart/form-data", ...userAuthHeader() },
       })
       .then((r) => r.data),
 };

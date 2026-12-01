@@ -1,5 +1,5 @@
 import { CheckCircle, Loader2, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,9 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { BUSINESS_TYPES, COUNTRIES, EMPLOYEE_COUNT_RANGES, flagEmoji } from "@/constants";
 import { useToast } from "@/hooks/use-toast";
+import { useUserAuth } from "@/modules/auth/user-auth-context";
 import { businessService } from "./business.service";
+import { LISTING_FEE_LABEL, paymentService } from "./payment.service";
 
 const DIAL_CODES = COUNTRIES.filter((c) => c.dialCode);
 
@@ -62,8 +64,25 @@ export function AddBusinessForm() {
     setValue,
     formState: { errors },
   } = useForm();
+  const { user } = useUserAuth();
+
+  // Prefill the contact details from the logged-in account
+  useEffect(() => {
+    if (user) {
+      setValue("name", user.name);
+      setValue("email", user.email);
+    }
+  }, [user, setValue]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  // Business is saved as "Unpaid" until the listing fee is paid
+  const [unpaidBusiness, setUnpaidBusiness] = useState<{
+    id: string;
+    name: string;
+    email: string;
+    mobile: string;
+  } | null>(null);
+  const [isPaying, setIsPaying] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -77,6 +96,38 @@ export function AddBusinessForm() {
     } else {
       setSelectedFile(null);
       setPreviewUrl(null);
+    }
+  };
+
+  const payFee = async (business: NonNullable<typeof unpaidBusiness>) => {
+    setIsPaying(true);
+    try {
+      const outcome = await paymentService.payListingFee(business.id, {
+        name: business.name,
+        email: business.email,
+        contact: business.mobile,
+      });
+      if (outcome === "paid") {
+        setUnpaidBusiness(null);
+        setSubmitSuccess(true);
+        toast({ title: "Payment received", description: "Business submitted for approval!" });
+        setTimeout(() => navigate("/"), 4000);
+      } else {
+        toast({
+          title: outcome === "failed" ? "Payment failed" : "Payment not completed",
+          description: "Your business is saved. Pay the listing fee to submit it for approval.",
+          variant: "destructive",
+        });
+      }
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      toast({
+        title: "Payment error",
+        description: err.response?.data?.message || err.message || "Could not start payment.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsPaying(false);
     }
   };
 
@@ -114,10 +165,10 @@ export function AddBusinessForm() {
         if (value) formData.append(key, value);
       });
       if (selectedFile) formData.append("logo", selectedFile);
-      await businessService.create(formData);
-      setSubmitSuccess(true);
-      toast({ title: "Success", description: "Business submitted for approval!" });
-      setTimeout(() => navigate("/"), 3000);
+      const created = await businessService.create(formData);
+      const business = { id: created._id, name: data.name, email: data.email, mobile };
+      setUnpaidBusiness(business);
+      await payFee(business);
     } catch (error: unknown) {
       const err = error as { response?: { data?: { message?: string } } };
       toast({
@@ -130,6 +181,28 @@ export function AddBusinessForm() {
     }
   };
 
+  if (unpaidBusiness) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-secondary px-4">
+        <Card className="max-w-md w-full text-center">
+          <CardHeader>
+            <CardTitle>Complete your listing</CardTitle>
+            <CardDescription>
+              Your business details are saved. Pay the one-time {LISTING_FEE_LABEL} listing fee to
+              submit it for admin approval. The fee keeps the directory free of fake listings.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Button className="w-full" disabled={isPaying} onClick={() => payFee(unpaidBusiness)}>
+              {isPaying ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Pay {LISTING_FEE_LABEL}
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
   if (submitSuccess) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-secondary px-4">
@@ -140,7 +213,8 @@ export function AddBusinessForm() {
             </div>
             <CardTitle>Submission Successful!</CardTitle>
             <CardDescription>
-              Your business has been submitted for approval. An admin will review it shortly.
+              Payment received. Your business has been submitted for approval and an admin will
+              review it shortly.
             </CardDescription>
           </CardHeader>
           <CardFooter>
@@ -546,7 +620,7 @@ export function AddBusinessForm() {
                 </p>
                 <Button type="submit" disabled={isSubmitting} className="w-full md:w-auto">
                   {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Submit Business
+                  Submit & Pay {LISTING_FEE_LABEL}
                 </Button>
               </div>
             </form>

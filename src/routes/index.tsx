@@ -5,6 +5,7 @@ import { PageSpinner } from "@/common/spinner";
 import AdminLayout from "@/layouts/admin-layout";
 import BusinessLayout from "@/layouts/business-layout";
 import MainLayout from "@/layouts/main-layout";
+import { RequireUser } from "@/modules/auth/require-user";
 
 const HomePage = lazy(() => import("@/modules/home/home-page"));
 const DirectoryPage = lazy(() => import("@/modules/directory/directory-page"));
@@ -14,6 +15,7 @@ const BusinessLoginPage = lazy(() => import("@/modules/business/business-login-p
 const JobsPage = lazy(() => import("@/modules/jobs/jobs-page"));
 const JobDetailPage = lazy(() => import("@/modules/jobs/job-detail-page"));
 const SitePage = lazy(() => import("@/modules/pages/site-page"));
+const UserAuthPage = lazy(() => import("@/modules/auth/user-auth-page"));
 
 const AdminLoginPage = lazy(() => import("@/modules/admin/admin-login-page"));
 const AdminDashboardPage = lazy(() => import("@/modules/admin/admin-dashboard-page"));
@@ -38,7 +40,12 @@ export const router = createBrowserRouter([
       { index: true, element: wrap(<HomePage />) },
       { path: "directory", element: wrap(<DirectoryPage />) },
       { path: "directory/:id", element: wrap(<BusinessDetailPage />) },
-      { path: "add-business", element: wrap(<AddBusinessPage />) },
+      { path: "login", element: wrap(<UserAuthPage mode="login" />) },
+      { path: "register", element: wrap(<UserAuthPage mode="register" />) },
+      {
+        path: "add-business",
+        element: <RequireUser>{wrap(<AddBusinessPage />)}</RequireUser>,
+      },
       { path: "jobs", element: wrap(<JobsPage />) },
       { path: "jobs/:id", element: wrap(<JobDetailPage />) },
       { path: "terms", element: wrap(<SitePage slug="terms" />) },

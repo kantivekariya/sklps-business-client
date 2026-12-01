@@ -14,9 +14,9 @@ import {
   Send,
   TrendingUp,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,6 +33,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { useUserAuth } from "@/modules/auth/user-auth-context";
 import type { Job } from "@/types";
 import { type JobApplication, jobsService } from "./jobs.service";
 
@@ -42,6 +43,7 @@ interface JobDetailsProps {
 
 export function JobDetails({ job }: JobDetailsProps) {
   const navigate = useNavigate();
+  const { user } = useUserAuth();
   const [applying, setApplying] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const {
@@ -52,6 +54,11 @@ export function JobDetails({ job }: JobDetailsProps) {
   } = useForm();
   const { toast } = useToast();
 
+  // Prefill the application with the logged-in user's details
+  useEffect(() => {
+    if (user) reset({ name: user.name, email: user.email, mobile: user.mobile });
+  }, [user, reset]);
+
   const onSubmitApplication = async (data: Record<string, string>) => {
     setApplying(true);
     try {
@@ -61,7 +68,7 @@ export function JobDetails({ job }: JobDetailsProps) {
         description: "Your application has been sent to the employer.",
       });
       setDialogOpen(false);
-      reset();
+      reset({ name: user?.name, email: user?.email, mobile: user?.mobile });
     } catch (error: unknown) {
       const err = error as { response?: { data?: { message?: string } } };
       toast({
@@ -107,7 +114,30 @@ export function JobDetails({ job }: JobDetailsProps) {
                 </CardDescription>
               </div>
               <div className="flex flex-col gap-2">
-                {job.status === "Approved" && (
+                {job.status === "Approved" && !user && (
+                  <div className="flex flex-col gap-2">
+                    <Button
+                      size="lg"
+                      className="bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
+                      onClick={() =>
+                        navigate(`/login?next=${encodeURIComponent(`/jobs/${job._id}`)}`)
+                      }
+                    >
+                      <Send className="mr-2 h-5 w-5" />
+                      Log in to apply
+                    </Button>
+                    <p className="text-center text-xs text-muted-foreground">
+                      New here?{" "}
+                      <Link
+                        to={`/register?next=${encodeURIComponent(`/jobs/${job._id}`)}`}
+                        className="font-semibold text-primary hover:underline"
+                      >
+                        Create an account
+                      </Link>
+                    </p>
+                  </div>
+                )}
+                {job.status === "Approved" && user && (
                   <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                     <DialogTrigger asChild>
                       <Button

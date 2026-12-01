@@ -1,4 +1,4 @@
-import api from "@/services/api-client";
+import api, { userAuthHeader } from "@/services/api-client";
 import { API_ENDPOINTS } from "@/services/api-endpoints";
 import type { Job, PagedResponse } from "@/types";
 
@@ -37,7 +37,9 @@ export const jobsService = {
   getById: (id: string) => api.get<Job>(API_ENDPOINTS.JOB_BY_ID(id)).then((r) => r.data),
 
   apply: (jobId: string, data: JobApplication) =>
-    api.post(API_ENDPOINTS.JOB_APPLY(jobId), data).then((r) => r.data),
+    api
+      .post(API_ENDPOINTS.JOB_APPLY(jobId), data, { headers: userAuthHeader() })
+      .then((r) => r.data),
 
   getApplicants: (jobId: string, page: number, limit: number) =>
     api
