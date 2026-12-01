@@ -9,6 +9,8 @@ export const API_ENDPOINTS = {
   BUSINESS_META_FILTERS: "/business/meta/filters",
   BUSINESS_BY_ID: (id: string) => `/business/${id}`,
   BUSINESS_CREATE: "/business",
+  PAYMENT_ORDER: "/payments/order",
+  PAYMENT_VERIFY: "/payments/verify",
   BUSINESS_STATS: "/business/stats/summary",
   BUSINESS_APPROVE: (id: string) => `/admin/approve/${id}`,
   BUSINESS_DELETE: (id: string) => `/business/${id}`,
