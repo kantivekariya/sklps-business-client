@@ -12,6 +12,11 @@ const config: Config = {
         },
         background: "hsl(var(--background))",
         surface: "#ffffff",
+        wash: "hsl(var(--wash))",
+        ink: {
+          DEFAULT: "hsl(var(--ink))",
+          deep: "hsl(var(--ink-deep))",
+        },
         foreground: "hsl(var(--foreground))",
         card: {
           DEFAULT: "hsl(var(--card))",

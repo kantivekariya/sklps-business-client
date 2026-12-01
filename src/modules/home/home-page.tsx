@@ -18,21 +18,18 @@ const HOW_IT_WORKS = [
     icon: PlusCircle,
     title: "List Your Business",
     desc: "Submit your business details and get listed in the community directory within 24 hours.",
-    color: "#FF385C",
   },
   {
     step: "02",
     icon: Search,
     title: "Discover Businesses",
     desc: "Browse hundreds of verified community businesses across all categories.",
-    color: "#00A699",
   },
   {
     step: "03",
     icon: Users,
     title: "Connect & Grow",
     desc: "Build relationships, post jobs, and collaborate with fellow community members.",
-    color: "#FC642D",
   },
 ];
 
@@ -65,7 +62,7 @@ export default function HomePage() {
       <CategoryFilter />
 
       {/* Recently Added */}
-      <section className="py-14 sm:py-20 bg-[#F7F7F7]">
+      <section className="py-14 sm:py-20 bg-secondary">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex items-end justify-between">
             <div>
@@ -120,16 +117,10 @@ export default function HomePage() {
                 viewport={{ once: true }}
                 className="flex flex-col items-center text-center"
               >
-                <div
-                  className="flex h-16 w-16 items-center justify-center rounded-2xl mb-5 shadow-sm"
-                  style={{ backgroundColor: `${s.color}15` }}
-                >
-                  <s.icon className="h-7 w-7" style={{ color: s.color }} />
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl mb-5 bg-accent">
+                  <s.icon className="h-6 w-6 text-primary" />
                 </div>
-                <span
-                  className="text-xs font-bold tracking-widest uppercase mb-2"
-                  style={{ color: s.color }}
-                >
+                <span className="text-xs font-semibold tracking-widest uppercase mb-2 text-primary">
                   Step {s.step}
                 </span>
                 <h3 className="text-base font-bold text-foreground mb-2">{s.title}</h3>
@@ -141,10 +132,7 @@ export default function HomePage() {
       </section>
 
       {/* CTA banner */}
-      <section
-        className="py-16 sm:py-24"
-        style={{ background: "linear-gradient(135deg, #FF385C 0%, #FF5A5F 50%, #FC642D 100%)" }}
-      >
+      <section className="py-16 sm:py-24 bg-primary">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -152,17 +140,17 @@ export default function HomePage() {
             transition={{ duration: 0.5 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">
               Ready to get discovered?
             </h2>
             <p className="text-white/80 text-base sm:text-lg mb-10 max-w-lg mx-auto">
-              Join thousands of community businesses already growing with SKLPS Directory.
+              Join the community businesses already growing with the SKLPS Directory.
             </p>
             <div className="flex flex-wrap gap-4 justify-center mb-10">
               <Link to="/add-business">
                 <Button
                   size="lg"
-                  className="rounded-full font-semibold px-8 bg-white text-primary hover:bg-white/90 shadow-xl"
+                  className="rounded-full font-semibold px-8 bg-white text-primary hover:bg-white/90"
                 >
                   <PlusCircle className="mr-2 h-5 w-5" />
                   Add Your Business
@@ -172,7 +160,7 @@ export default function HomePage() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="rounded-full font-semibold px-8 border-white/40 text-white hover:bg-white/10 bg-transparent"
+                  className="rounded-full font-semibold px-8 border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
                 >
                   Browse Directory
                 </Button>

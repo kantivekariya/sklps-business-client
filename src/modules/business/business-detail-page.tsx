@@ -1,7 +1,11 @@
 import {
   ArrowLeft,
-  CheckCircle,
+  BadgeCheck,
+  Building2,
+  Calendar,
+  ChevronRight,
   Clock,
+  ExternalLink,
   Globe,
   Mail,
   MapPin,
@@ -13,12 +17,56 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type { Business } from "@/types";
 import { businessService } from "./business.service";
+import { PhotoGallery } from "./photo-gallery";
+
+function InfoRow({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: React.ElementType;
+  label: string;
+  value?: string | null;
+}) {
+  if (!value) return null;
+  return (
+    <div className="flex gap-3">
+      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent">
+        <Icon className="h-4 w-4 text-primary" />
+      </div>
+      <div className="min-w-0">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {label}
+        </p>
+        <p className="mt-0.5 break-words text-sm text-foreground">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+function SectionTitle({
+  icon: Icon,
+  children,
+}: {
+  icon: React.ElementType;
+  children: React.ReactNode;
+}) {
+  return (
+    <h2 className="mb-5 flex items-center gap-2.5 text-lg font-semibold text-foreground">
+      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-primary">
+        <Icon className="h-4 w-4" />
+      </span>
+      {children}
+    </h2>
+  );
+}
 
 export default function BusinessDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [business, setBusiness] = useState<Business | null>(null);
   const [loading, setLoading] = useState(true);
+  const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -39,147 +87,182 @@ export default function BusinessDetailPage() {
 
   if (!business) return null;
 
-  return (
-    <div className="min-h-screen bg-muted/30 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl">
-        <Link
-          to="/directory"
-          className="mb-6 inline-flex items-center text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft size={18} className="mr-2" /> Back to Directory
-        </Link>
+  const showPlaceholder = !business.logoUrl || imgError;
 
-        <div className="relative overflow-hidden rounded-t-2xl border-b bg-card p-8 shadow-sm">
-          <div className="absolute top-0 right-0 p-4 opacity-5">
-            <div className="text-9xl font-black">{business.businessName.charAt(0)}</div>
-          </div>
-          <div className="flex flex-col md:flex-row md:items-center gap-6 relative z-10">
-            <div className="relative flex h-32 w-32 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-muted text-5xl font-bold text-foreground shadow-inner">
-              {business.logoUrl ? (
+  return (
+    <div className="min-h-screen bg-white">
+      {/* ── Header ── */}
+      <div className="border-b border-border bg-secondary">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+          <nav className="mb-6 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Link to="/" className="transition-colors hover:text-foreground">
+              Home
+            </Link>
+            <ChevronRight className="h-3 w-3" />
+            <Link to="/directory" className="transition-colors hover:text-foreground">
+              Directory
+            </Link>
+            <ChevronRight className="h-3 w-3" />
+            <span className="truncate font-medium text-foreground">{business.businessName}</span>
+          </nav>
+
+          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+            <div className="h-28 w-28 shrink-0 overflow-hidden rounded-xl border border-border bg-white sm:h-32 sm:w-32">
+              {showPlaceholder ? (
+                <div className="flex h-full w-full items-center justify-center bg-accent">
+                  <span className="text-5xl font-bold uppercase text-primary/50">
+                    {business.businessName.charAt(0)}
+                  </span>
+                </div>
+              ) : (
                 <img
                   src={business.logoUrl}
                   alt={business.businessName}
-                  className="h-full w-full object-contain p-2 rounded-xl"
+                  className="h-full w-full object-cover"
+                  onError={() => setImgError(true)}
                 />
-              ) : (
-                business.businessName.charAt(0).toUpperCase()
               )}
             </div>
-            <div>
-              <div className="flex items-center space-x-3 mb-2">
-                <h1 className="text-3xl font-bold text-foreground">{business.businessName}</h1>
-                <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
+
+            <div className="min-w-0 flex-1">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <span className="rounded-md bg-ink px-2.5 py-1 text-[11px] font-semibold text-white">
                   {business.category}
                 </span>
-              </div>
-              <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                <span className="flex items-center">
-                  <User size={16} className="mr-1.5" /> {business.name}
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                  <BadgeCheck className="h-3.5 w-3.5 text-primary" />
+                  Verified listing
                 </span>
-                <span className="flex items-center">
-                  <MapPin size={16} className="mr-1.5" /> {business.city}
+              </div>
+
+              <h1 className="mb-3 text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+                {business.businessName}
+              </h1>
+
+              <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <User className="h-3.5 w-3.5" /> {business.name}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5" /> {business.city}
+                  {business.nativePlace ? `, ${business.nativePlace}` : ""}
                 </span>
                 {business.yearsInBusiness && (
-                  <span className="flex items-center">
-                    <Clock size={16} className="mr-1.5" /> {business.yearsInBusiness} Years Est.
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5" /> {business.yearsInBusiness} years in business
                   </span>
                 )}
               </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-          <div className="md:col-span-2 space-y-6">
-            <div className="rounded-xl bg-card p-8 shadow-sm">
-              <h2 className="mb-4 border-b pb-2 text-xl font-bold text-foreground">About Us</h2>
-              <p className="whitespace-pre-wrap leading-relaxed text-muted-foreground">
+      {/* ── Body ── */}
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          {/* Left: main content */}
+          <div className="space-y-6 lg:col-span-2">
+            {business.photos && business.photos.length > 0 && (
+              <PhotoGallery photos={business.photos} title={business.businessName} />
+            )}
+
+            <section className="rounded-xl border border-border bg-white p-6 sm:p-8">
+              <SectionTitle icon={Building2}>About {business.businessName}</SectionTitle>
+              <p className="whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
                 {business.description || "No description provided."}
               </p>
-            </div>
-            <div className="rounded-xl bg-card p-8 shadow-sm">
-              <h2 className="mb-4 border-b pb-2 text-xl font-bold text-foreground">
-                More Information
-              </h2>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Address
-                  </span>
-                  <p className="text-foreground">{business.address || "N/A"}</p>
-                </div>
-                <div>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Website
-                  </span>
-                  {business.website ? (
-                    <a
-                      href={business.website}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center text-primary hover:underline"
-                    >
-                      <Globe size={14} className="mr-1" /> {business.website}
-                    </a>
-                  ) : (
-                    <p className="text-foreground">N/A</p>
-                  )}
-                </div>
-                <div>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Native Place
-                  </span>
-                  <p className="text-foreground">{business.nativePlace || "N/A"}</p>
-                </div>
-                <div>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Registration No.
-                  </span>
-                  <p className="text-foreground">{business.registrationNumber || "N/A"}</p>
-                </div>
-              </div>
-            </div>
-          </div>
+            </section>
 
-          <div className="md:col-span-1">
-            <div className="sticky top-24 rounded-xl border-t-4 border-primary bg-card p-6 shadow-md">
-              <h3 className="mb-4 flex items-center text-lg font-bold text-foreground">
-                Contact Information
-              </h3>
-              <div className="space-y-3">
-                <a
-                  href={`tel:${business.mobile}`}
-                  className="flex items-center justify-center w-full rounded-lg bg-primary py-3 font-medium text-primary-foreground shadow-lg transition hover:bg-primary/90 hover:shadow-xl"
-                >
-                  <Phone size={20} className="mr-2" /> Call Now
-                </a>
-                {business.whatsapp && (
+            <section className="rounded-xl border border-border bg-white p-6 sm:p-8">
+              <SectionTitle icon={MapPin}>Business Details</SectionTitle>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <InfoRow icon={MapPin} label="Address" value={business.address} />
+                <InfoRow
+                  icon={MapPin}
+                  label="Location"
+                  value={
+                    [business.city, business.state, business.country].filter(Boolean).join(", ") ||
+                    null
+                  }
+                />
+                <InfoRow icon={MapPin} label="Postal Code" value={business.postalCode} />
+                <InfoRow icon={Globe} label="Website" value={business.website} />
+                <InfoRow icon={Globe} label="Social Media" value={business.socialMediaUrl} />
+                <InfoRow icon={Building2} label="Business Type" value={business.businessType} />
+                <InfoRow icon={User} label="Employees" value={business.employeeCount} />
+                <InfoRow icon={MapPin} label="Native Place" value={business.nativePlace} />
+                <InfoRow
+                  icon={Calendar}
+                  label="Years in Business"
+                  value={business.yearsInBusiness ? `${business.yearsInBusiness} years` : null}
+                />
+                <InfoRow
+                  icon={BadgeCheck}
+                  label="Tax ID / Registration No."
+                  value={business.registrationNumber}
+                />
+                <InfoRow icon={User} label="Reference" value={business.referenceName} />
+              </div>
+              {business.website && (
+                <div className="mt-6 border-t border-border pt-5">
                   <a
-                    href={`https://wa.me/${business.whatsapp.replace(/\D/g, "")}`}
+                    href={business.website}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-center w-full rounded-lg bg-emerald-500 py-3 font-medium text-white shadow-lg transition hover:bg-emerald-600 hover:shadow-xl"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-wash"
                   >
-                    <MessageCircle size={20} className="mr-2" /> WhatsApp
+                    <ExternalLink className="h-4 w-4" />
+                    Visit Website
                   </a>
-                )}
-                {business.email && (
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Right: contact */}
+          <div className="lg:col-span-1">
+            <div className="space-y-4 lg:sticky lg:top-28">
+              <div className="rounded-xl border border-border bg-white p-6">
+                <h3 className="mb-5 text-base font-semibold text-foreground">Contact Business</h3>
+                <div className="space-y-3">
                   <a
-                    href={`mailto:${business.email}`}
-                    className="flex items-center justify-center w-full rounded-lg border border-input bg-muted py-3 font-medium text-foreground transition hover:bg-muted/80"
+                    href={`tel:${business.mobile}`}
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
                   >
-                    <Mail size={20} className="mr-2" /> Email
+                    <Phone className="h-4 w-4" />
+                    Call Now
                   </a>
-                )}
-              </div>
-              <div className="mt-6 border-t pt-6">
-                <div className="text-center">
-                  <p className="mb-1 text-xs text-muted-foreground">Business Verification Status</p>
-                  <div className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-700 dark:border-emerald-800 dark:text-emerald-400">
-                    <CheckCircle size={12} className="mr-1" /> VERIFIED LISTING
-                  </div>
+                  {business.whatsapp && (
+                    <a
+                      href={`https://wa.me/${business.whatsapp.replace(/\D/g, "")}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#1FA855] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#188a45]"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      WhatsApp
+                    </a>
+                  )}
+                  {business.email && (
+                    <a
+                      href={`mailto:${business.email}`}
+                      className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-white py-3 text-sm font-semibold text-foreground transition-colors hover:bg-wash"
+                    >
+                      <Mail className="h-4 w-4" />
+                      Send Email
+                    </a>
+                  )}
                 </div>
               </div>
+
+              <Link
+                to="/directory"
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-white py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-wash hover:text-foreground"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back to Directory
+              </Link>
             </div>
           </div>
         </div>

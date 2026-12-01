@@ -63,28 +63,6 @@ export default function AdminDashboardPage() {
     { title: "Closed Jobs", value: stats.closedJobs, icon: Briefcase, desc: "No longer active" },
   ];
 
-  const gradients = [
-    "from-primary to-primary/90",
-    "from-amber-500 to-orange-600",
-    "from-emerald-500 to-green-600",
-    "from-violet-500 to-purple-600",
-    "from-teal-500 to-cyan-600",
-  ];
-  const iconBgs = [
-    "bg-primary/10",
-    "bg-amber-100",
-    "bg-emerald-100",
-    "bg-purple-100",
-    "bg-teal-100",
-  ];
-  const iconColors = [
-    "text-primary",
-    "text-amber-600",
-    "text-emerald-600",
-    "text-purple-600",
-    "text-teal-600",
-  ];
-
   return (
     <div className="space-y-6">
       <div>
@@ -93,16 +71,12 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {statCards.map((stat, i) => (
-          <Card
-            key={stat.title}
-            className="shadow-md hover:shadow-lg transition-shadow rounded-xl border-0 overflow-hidden"
-          >
-            <div className={`h-1.5 bg-gradient-to-r ${gradients[i % gradients.length]}`} />
+        {statCards.map((stat) => (
+          <Card key={stat.title} className="shadow-sm rounded-xl">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-              <div className={`p-2.5 rounded-lg ${iconBgs[i % iconBgs.length]}`}>
-                <stat.icon className={`h-4 w-4 ${iconColors[i % iconColors.length]}`} />
+              <div className="p-2.5 rounded-lg bg-accent">
+                <stat.icon className="h-4 w-4 text-primary" />
               </div>
             </CardHeader>
             <CardContent>

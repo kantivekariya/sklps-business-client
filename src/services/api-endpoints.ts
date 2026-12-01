@@ -25,4 +25,6 @@ export const API_ENDPOINTS = {
   JOB_APPLICANTS_LIST: "/jobs/applicants/list",
   BUSINESS_DASHBOARD_STATS: "/business/dashboard/stats",
   CATEGORIES: "/categories",
+  PAGES: "/pages",
+  PAGE_BY_SLUG: (slug: string) => `/pages/${slug}`,
 } as const;

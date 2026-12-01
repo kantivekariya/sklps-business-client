@@ -13,11 +13,13 @@ const AddBusinessPage = lazy(() => import("@/modules/business/add-business-page"
 const BusinessLoginPage = lazy(() => import("@/modules/business/business-login-page"));
 const JobsPage = lazy(() => import("@/modules/jobs/jobs-page"));
 const JobDetailPage = lazy(() => import("@/modules/jobs/job-detail-page"));
+const SitePage = lazy(() => import("@/modules/pages/site-page"));
 
 const AdminLoginPage = lazy(() => import("@/modules/admin/admin-login-page"));
 const AdminDashboardPage = lazy(() => import("@/modules/admin/admin-dashboard-page"));
 const AdminBusinessesPage = lazy(() => import("@/modules/admin/admin-businesses-page"));
 const AdminJobsPage = lazy(() => import("@/modules/admin/admin-jobs-page"));
+const AdminPagesPage = lazy(() => import("@/modules/admin/admin-pages-page"));
 
 const BusinessDashboardPage = lazy(() => import("@/modules/business-dashboard/dashboard-page"));
 const BusinessDashboardJobsPage = lazy(
@@ -37,11 +39,14 @@ export const router = createBrowserRouter([
       { path: "directory", element: wrap(<DirectoryPage />) },
       { path: "directory/:id", element: wrap(<BusinessDetailPage />) },
       { path: "add-business", element: wrap(<AddBusinessPage />) },
-      { path: "business-login", element: wrap(<BusinessLoginPage />) },
       { path: "jobs", element: wrap(<JobsPage />) },
       { path: "jobs/:id", element: wrap(<JobDetailPage />) },
+      { path: "terms", element: wrap(<SitePage slug="terms" />) },
+      { path: "privacy", element: wrap(<SitePage slug="privacy" />) },
+      { path: "support", element: wrap(<SitePage slug="support" />) },
     ],
   },
+  { path: "/business-login", element: wrap(<BusinessLoginPage />) },
   {
     path: "/admin",
     element: <AdminLayout />,
@@ -51,6 +56,7 @@ export const router = createBrowserRouter([
       { path: "dashboard", element: wrap(<AdminDashboardPage />) },
       { path: "businesses", element: wrap(<AdminBusinessesPage />) },
       { path: "jobs", element: wrap(<AdminJobsPage />) },
+      { path: "pages", element: wrap(<AdminPagesPage />) },
     ],
   },
   {

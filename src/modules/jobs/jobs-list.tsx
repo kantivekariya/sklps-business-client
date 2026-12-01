@@ -1,38 +1,25 @@
-import {
-  Briefcase,
-  Building2,
-  Clock,
-  DollarSign,
-  Filter,
-  Globe,
-  MapPin,
-  Search,
-  TrendingUp,
-} from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowRight, Briefcase, Building2, Clock, Loader2, MapPin, TrendingUp } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  FilterGroup,
+  FilterPanel,
+  OptionList,
+  ResultsBar,
+  SearchBar,
+} from "@/components/listing-filters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { formatDateDDMMMYYYY } from "@/lib/date-utils";
 import type { Job } from "@/types";
+import { type JobListFilters, jobsService } from "./jobs.service";
 
-const categories = [
+// Fills the available width: as many equal columns as fit, each at least 280px.
+const JOBS_GRID = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-5";
+
+const PAGE_SIZE = 6;
+
+const CATEGORIES = [
   "Agriculture",
   "Art & Design",
   "Automotive",
@@ -40,7 +27,6 @@ const categories = [
   "Construction",
   "Diamond",
   "Education",
-  "Electronics",
   "Event Planning",
   "Finance",
   "Food & Beverage",
@@ -60,167 +46,266 @@ const categories = [
   "Other",
 ];
 
-const countries = ["India", "Kenya", "UAE", "Saudi Arabia", "Qatar", "Oman", "Other"];
+const COUNTRIES = ["Sri Lanka", "India", "UAE", "Saudi Arabia", "Qatar", "Oman", "Kenya", "Other"];
 
-interface JobsListProps {
-  initialJobs: Job[];
+function JobCardSkeleton() {
+  return (
+    <div className="animate-pulse space-y-3 rounded-xl border border-border bg-white p-5">
+      <div className="h-4 w-24 rounded bg-muted" />
+      <div className="h-5 w-3/4 rounded bg-muted" />
+      <div className="h-4 w-1/2 rounded bg-muted" />
+      <div className="h-3.5 w-2/3 rounded bg-muted" />
+      <div className="h-3.5 w-1/2 rounded bg-muted" />
+      <div className="h-9 w-full rounded bg-muted" />
+    </div>
+  );
 }
 
-export function JobsList({ initialJobs }: JobsListProps) {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCountry, setSelectedCountry] = useState("all");
-  const [selectedCategory, setSelectedCategory] = useState("all");
+export function JobsList() {
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
 
-  const filteredJobs = useMemo(() => {
-    return initialJobs.filter((job) => {
-      const matchesSearch =
-        job.jobTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        job.companyName.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCountry = selectedCountry === "all" || job.country === selectedCountry;
-      const matchesCategory = selectedCategory === "all" || job.category === selectedCategory;
-      return matchesSearch && matchesCountry && matchesCategory;
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [country, setCountry] = useState("");
+
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const filters: JobListFilters = {
+    ...(search && { search }),
+    ...(category && { category }),
+    ...(country && { country }),
+  };
+
+  const fetchInitial = useCallback(async (f: JobListFilters) => {
+    setLoading(true);
+    setPage(1);
+    try {
+      const res = await jobsService.list(1, PAGE_SIZE, f);
+      setJobs(res.data);
+      setTotal(res.total);
+    } catch {
+      setJobs([]);
+      setTotal(0);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Debounce search input → update `search` state
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => setSearch(searchInput), 420);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [searchInput]);
+
+  // Re-fetch when any filter changes
+  useEffect(() => {
+    fetchInitial({
+      ...(search && { search }),
+      ...(category && { category }),
+      ...(country && { country }),
     });
-  }, [initialJobs, searchTerm, selectedCountry, selectedCategory]);
+  }, [search, category, country, fetchInitial]);
+
+  const handleLoadMore = async () => {
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const res = await jobsService.list(nextPage, PAGE_SIZE, filters);
+      setJobs((prev) => [...prev, ...res.data]);
+      setPage(nextPage);
+    } catch {
+      // swallow
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const clearFilters = () => {
+    setSearchInput("");
+    setSearch("");
+    setCategory("");
+    setCountry("");
+  };
+
+  const hasMore = jobs.length < total;
+  const activeCount = (category ? 1 : 0) + (country ? 1 : 0);
+  const hasActiveFilters = !!(searchInput || category || country);
+
+  const chips = [
+    ...(category ? [{ label: category, onRemove: () => setCategory("") }] : []),
+    ...(country ? [{ label: country, onRemove: () => setCountry("") }] : []),
+  ];
 
   return (
-    <>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8">
-        <Card className="shadow-xl border-0">
-          <CardContent className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="relative">
-                <Search className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-                <Input
-                  placeholder="Search jobs or companies..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-              <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-                <SelectTrigger>
-                  <Globe className="mr-2 h-4 w-4" />
-                  <SelectValue placeholder="Select Country" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Countries</SelectItem>
-                  {countries.map((country) => (
-                    <SelectItem key={country} value={country}>
-                      {country}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger>
-                  <Filter className="mr-2 h-4 w-4" />
-                  <SelectValue placeholder="Select Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {categories.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {category}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+    <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <FilterPanel activeCount={activeCount} onClear={clearFilters}>
+        <FilterGroup label="Category">
+          <OptionList
+            options={CATEGORIES}
+            value={category}
+            onChange={setCategory}
+            allLabel="All categories"
+          />
+        </FilterGroup>
+        <FilterGroup label="Country">
+          <OptionList
+            options={COUNTRIES}
+            value={country}
+            onChange={setCountry}
+            allLabel="All countries"
+          />
+        </FilterGroup>
+      </FilterPanel>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-foreground">
-            {filteredJobs.length} Jobs Available
-          </h2>
+      <div className="min-w-0">
+        <SearchBar
+          value={searchInput}
+          onChange={(v) => {
+            setSearchInput(v);
+            if (!v) setSearch("");
+          }}
+          placeholder="Search job title or company…"
+        />
+
+        <div className="mb-5 mt-4 flex flex-wrap items-center justify-between gap-2">
+          <ResultsBar loading={loading} total={total} noun="job" chips={chips} />
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="hidden text-xs font-medium text-muted-foreground hover:text-foreground sm:block"
+            >
+              Reset
+            </button>
+          )}
         </div>
 
-        {filteredJobs.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-            {filteredJobs.map((job) => (
-              <Card
-                key={job._id}
-                className="group h-full flex flex-col justify-between border-l-4 border-l-primary transition-all duration-300 hover:shadow-xl"
-              >
-                <CardHeader className="flex-shrink-0">
-                  <div className="flex justify-between items-start mb-2">
-                    <Badge variant="outline" className="text-xs">
+        {loading ? (
+          <div className={JOBS_GRID}>
+            {Array.from({ length: PAGE_SIZE }).map((_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: skeleton
+              <JobCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : jobs.length > 0 ? (
+          <>
+            <div className={JOBS_GRID}>
+              {jobs.map((job) => (
+                <Link
+                  key={job._id}
+                  to={`/jobs/${job._id}`}
+                  className="group flex h-full flex-col rounded-xl border border-border bg-white p-5 transition-colors hover:border-primary/40"
+                >
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <Badge variant="outline" className="truncate text-[10px] font-semibold">
                       {job.category}
                     </Badge>
                     {job.createdAt && (
-                      <span className="text-xs text-muted-foreground">
+                      <span className="shrink-0 text-[11px] text-muted-foreground">
                         {formatDateDDMMMYYYY(job.createdAt)}
                       </span>
                     )}
                   </div>
-                  <CardTitle className="text-xl group-hover:text-primary transition-colors">
+
+                  <h3 className="text-base font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
                     {job.jobTitle}
-                  </CardTitle>
-                  <CardDescription className="flex items-center gap-1">
-                    <Building2 className="w-4 h-4" />
-                    {job.companyName}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex-1">
-                  <div className="space-y-2 text-sm text-muted-foreground">
+                  </h3>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <Building2 className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{job.companyName}</span>
+                  </p>
+
+                  <div className="mt-4 space-y-2 text-xs text-muted-foreground">
                     <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4 shrink-0" />
-                      <span>
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      <span className="truncate">
                         {job.city}, {job.country}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 shrink-0" />
-                      <span>{job.jobType}</span>
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      {job.jobType}
                     </div>
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="w-4 h-4 shrink-0" />
-                      <span>{job.experienceRequired}</span>
+                      <TrendingUp className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      {job.experienceRequired}
                     </div>
-                    {job.salaryRange && (
-                      <div className="flex items-center gap-2">
-                        <DollarSign className="w-4 h-4 shrink-0" />
-                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                          {job.salaryRange}
-                        </span>
-                      </div>
-                    )}
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {job.accommodation && (
-                      <Badge variant="secondary" className="text-xs">
-                        Accommodation
-                      </Badge>
-                    )}
-                    {job.visaSupport && (
-                      <Badge variant="secondary" className="text-xs">
-                        Visa Support
-                      </Badge>
-                    )}
+
+                  {(job.accommodation || job.visaSupport) && (
+                    <div className="mb-4 mt-3 flex flex-wrap gap-1.5">
+                      {job.accommodation && (
+                        <Badge variant="secondary" className="text-[10px]">
+                          Accommodation
+                        </Badge>
+                      )}
+                      {job.visaSupport && (
+                        <Badge variant="secondary" className="text-[10px]">
+                          Visa Support
+                        </Badge>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4">
+                    <span className="truncate text-sm font-semibold text-foreground">
+                      {job.salaryRange ?? "Salary not listed"}
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary">
+                      View
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    </span>
                   </div>
-                </CardContent>
-                <CardFooter className="flex-shrink-0">
-                  <Link to={`/jobs/${job._id}`} className="w-full">
-                    <Button className="w-full bg-primary hover:bg-primary/80">View Details</Button>
-                  </Link>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
+                </Link>
+              ))}
+            </div>
+
+            {hasMore && (
+              <div className="mt-10 flex flex-col items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={handleLoadMore}
+                  disabled={loadingMore}
+                  className="rounded-lg px-10 font-semibold"
+                >
+                  {loadingMore ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading…
+                    </>
+                  ) : (
+                    `Load more (${total - jobs.length} remaining)`
+                  )}
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  Showing {jobs.length} of {total} jobs
+                </p>
+              </div>
+            )}
+          </>
         ) : (
-          <Card className="text-center py-16">
-            <CardContent>
-              <Briefcase className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
-              <h3 className="mb-2 text-xl font-semibold text-foreground">No jobs found</h3>
-              <p className="mb-6 text-muted-foreground">
-                Try adjusting your filters or search terms
-              </p>
-            </CardContent>
-          </Card>
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary/50 py-20 text-center">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent">
+              <Briefcase className="h-6 w-6 text-primary" />
+            </div>
+            <p className="mb-1 text-base font-semibold text-foreground">No jobs found</p>
+            <p className="mb-6 max-w-xs text-sm text-muted-foreground">
+              Try adjusting your search or filters to find what you are looking for.
+            </p>
+            <Button variant="outline" onClick={clearFilters} className="rounded-lg px-6">
+              Clear all filters
+            </Button>
+          </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

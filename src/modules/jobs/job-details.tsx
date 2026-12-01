@@ -75,35 +75,33 @@ export function JobDetails({ job }: JobDetailsProps) {
   };
 
   return (
-    <div className="min-h-screen bg-muted/30 py-12">
+    <div className="min-h-screen bg-white py-10">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <Button variant="ghost" onClick={() => navigate("/jobs")} className="mb-6 hover:bg-muted">
+        <Button
+          variant="ghost"
+          onClick={() => navigate("/jobs")}
+          className="mb-6 -ml-3 text-muted-foreground hover:bg-wash hover:text-foreground"
+        >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Jobs
         </Button>
 
-        <Card className="shadow-xl border-0 mb-6">
-          <CardHeader className="rounded-t-lg bg-primary pb-8 text-primary-foreground">
+        <Card className="mb-6 overflow-hidden rounded-xl border border-border shadow-none">
+          <CardHeader className="border-b border-border bg-secondary pb-8">
             <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
               <div className="flex-1">
                 <div className="flex flex-wrap gap-2 mb-3">
-                  <Badge
-                    variant="secondary"
-                    className="border-primary-foreground/30 bg-primary-foreground/20 text-primary-foreground"
-                  >
+                  <Badge variant="outline" className="bg-white font-semibold">
                     {job.category}
                   </Badge>
-                  <Badge
-                    variant="secondary"
-                    className="border-primary-foreground/30 bg-primary-foreground/20 text-primary-foreground"
-                  >
+                  <Badge variant="outline" className="bg-white font-semibold">
                     {job.jobType}
                   </Badge>
                 </div>
-                <CardTitle className="text-3xl md:text-4xl font-bold mb-2">
+                <CardTitle className="mb-2 text-3xl font-bold tracking-tight md:text-4xl">
                   {job.jobTitle}
                 </CardTitle>
-                <CardDescription className="flex items-center gap-2 text-lg text-primary-foreground/90">
+                <CardDescription className="flex items-center gap-2 text-lg text-muted-foreground">
                   <Building2 className="w-5 h-5" />
                   {job.companyName}
                 </CardDescription>
@@ -114,7 +112,7 @@ export function JobDetails({ job }: JobDetailsProps) {
                     <DialogTrigger asChild>
                       <Button
                         size="lg"
-                        className="bg-primary-foreground font-semibold text-primary hover:bg-primary-foreground/90"
+                        className="bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
                       >
                         <Send className="mr-2 h-5 w-5" />
                         Apply Now
@@ -218,11 +216,7 @@ export function JobDetails({ job }: JobDetailsProps) {
                             rows={4}
                           />
                         </div>
-                        <Button
-                          type="submit"
-                          disabled={applying}
-                          className="w-full bg-primary hover:bg-primary/80"
-                        >
+                        <Button type="submit" disabled={applying} className="w-full">
                           {applying ? (
                             <>
                               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -245,7 +239,7 @@ export function JobDetails({ job }: JobDetailsProps) {
 
           <CardContent className="p-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-              <div className="flex items-center gap-3 rounded-lg bg-primary/10 p-4">
+              <div className="flex items-center gap-3 rounded-lg bg-accent p-4">
                 <MapPin className="w-8 h-8 text-primary" />
                 <div>
                   <p className="text-sm text-muted-foreground">Location</p>
@@ -254,15 +248,15 @@ export function JobDetails({ job }: JobDetailsProps) {
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-lg bg-emerald-500/10 p-4">
-                <TrendingUp className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
+              <div className="flex items-center gap-3 rounded-lg bg-accent p-4">
+                <TrendingUp className="w-8 h-8 text-primary" />
                 <div>
                   <p className="text-sm text-muted-foreground">Experience</p>
                   <p className="font-semibold text-foreground">{job.experienceRequired}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-lg bg-violet-500/10 p-4">
-                <Clock className="w-8 h-8 text-violet-600 dark:text-violet-400" />
+              <div className="flex items-center gap-3 rounded-lg bg-accent p-4">
+                <Clock className="w-8 h-8 text-primary" />
                 <div>
                   <p className="text-sm text-muted-foreground">Job Type</p>
                   <p className="font-semibold text-foreground">{job.jobType}</p>
@@ -271,13 +265,11 @@ export function JobDetails({ job }: JobDetailsProps) {
             </div>
 
             {job.salaryRange && (
-              <div className="mb-6 flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-500/10 p-4 dark:border-emerald-800">
-                <DollarSign className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
+              <div className="mb-6 flex items-center gap-3 rounded-lg border border-border bg-secondary p-4">
+                <DollarSign className="w-8 h-8 text-primary" />
                 <div>
                   <p className="text-sm text-muted-foreground">Salary Range</p>
-                  <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                    {job.salaryRange}
-                  </p>
+                  <p className="text-xl font-bold text-foreground">{job.salaryRange}</p>
                 </div>
               </div>
             )}
@@ -313,13 +305,13 @@ export function JobDetails({ job }: JobDetailsProps) {
                 <h3 className="mb-4 text-xl font-bold text-foreground">Benefits</h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {job.accommodation && (
-                    <div className="flex items-center gap-3 rounded-lg border border-primary/20 bg-primary/10 p-4">
+                    <div className="flex items-center gap-3 rounded-lg border border-border bg-accent p-4">
                       <Home className="w-6 h-6 text-primary" />
                       <span className="font-medium text-foreground">Accommodation Provided</span>
                     </div>
                   )}
                   {job.visaSupport && (
-                    <div className="flex items-center gap-3 rounded-lg border border-primary/20 bg-primary/10 p-4">
+                    <div className="flex items-center gap-3 rounded-lg border border-border bg-accent p-4">
                       <Globe className="w-6 h-6 text-primary" />
                       <span className="font-medium text-foreground">Visa Support Available</span>
                     </div>
@@ -358,15 +350,15 @@ export function JobDetails({ job }: JobDetailsProps) {
                   </div>
                 </div>
                 {job.whatsapp && (
-                  <div className="flex items-center gap-3 rounded-lg bg-emerald-500/10 p-4">
-                    <Phone className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                  <div className="flex items-center gap-3 rounded-lg bg-muted p-4">
+                    <Phone className="w-5 h-5 text-muted-foreground" />
                     <div>
                       <p className="text-sm text-muted-foreground">WhatsApp</p>
                       <a
                         href={`https://wa.me/${job.whatsapp.replace(/[^0-9]/g, "")}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                        className="font-medium text-primary hover:underline"
                       >
                         {job.whatsapp}
                       </a>

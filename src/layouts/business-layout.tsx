@@ -2,6 +2,7 @@ import { Briefcase, Building2, ChevronRight, LayoutDashboard, LogOut, Menu } fro
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { PageSpinner } from "@/common/spinner";
+import { Logo } from "@/components/logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,7 +32,6 @@ export default function BusinessLayout() {
   }, [business, loading, navigate]);
 
   if (loading) return <PageSpinner />;
-
   if (!business) return null;
 
   const handleLogout = () => {
@@ -41,21 +41,40 @@ export default function BusinessLayout() {
 
   return (
     <div className="flex h-svh overflow-hidden bg-background">
+      {/* ── Sidebar ── */}
       <aside
         className={`${
           isSidebarOpen ? "w-56 sm:w-64" : "w-16 sm:w-20"
-        } h-dvh flex-shrink-0 bg-neutral-900 text-white transition-all duration-300 ease-in-out flex flex-col shadow-xl z-20`}
+        } h-dvh flex-shrink-0 transition-all duration-300 ease-in-out flex flex-col shadow-xl z-20`}
+        style={{ background: "hsl(20 10% 11%)" }}
       >
-        <div className="h-16 flex items-center justify-between px-4 bg-neutral-950">
-          <div className={`flex items-center gap-3 ${!isSidebarOpen && "justify-center w-full"}`}>
-            <img src="/images/home/SKLPS%20LOGO-04.svg" alt="SKLPS" className="h-9 w-auto shrink-0" />
-            {isSidebarOpen && (
-              <span className="font-bold text-lg tracking-tight text-white">Business Portal</span>
-            )}
-          </div>
+        {/* Logo + portal info — dark header */}
+        <div
+          className="flex-shrink-0 flex flex-col items-center justify-center px-4 py-5 gap-2"
+          style={{ background: "hsl(20 10% 8%)" }}
+        >
+          <Logo
+            variant="dark"
+            layout="column"
+            iconSize={isSidebarOpen ? 72 : 36}
+            showTagline={false}
+            linkTo={false}
+            className="drop-shadow-md transition-all duration-300"
+          />
+          {isSidebarOpen && (
+            <div className="text-center mt-0.5">
+              <p className="font-extrabold text-[15px] tracking-tight text-white leading-tight">
+                Business Portal
+              </p>
+              <p className="text-[10px] text-white/65 tracking-[0.18em] uppercase mt-0.5">
+                SKLPS Community
+              </p>
+            </div>
+          )}
         </div>
 
-        <nav className="flex-1 py-6 px-3 space-y-2">
+        {/* Nav links */}
+        <nav className="flex-1 py-5 px-2.5 space-y-1">
           {navItems.map((item) => {
             const isActive =
               pathname === item.path ||
@@ -64,17 +83,37 @@ export default function BusinessLayout() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 ${
+                  !isSidebarOpen && "justify-center"
+                }`}
+                style={
                   isActive
-                    ? "bg-neutral-800 text-white shadow-md"
-                    : "text-neutral-400 hover:bg-neutral-800 hover:text-white"
-                } ${!isSidebarOpen && "justify-center"}`}
+                    ? {
+                        background: "rgba(216,30,68,0.18)",
+                        borderLeft: "3px solid #D81E44",
+                        paddingLeft: isSidebarOpen ? 9 : 9,
+                      }
+                    : { borderLeft: "3px solid transparent" }
+                }
               >
-                <item.icon className="w-5 h-5" />
+                <item.icon
+                  className="w-5 h-5 shrink-0"
+                  style={{ color: isActive ? "#D81E44" : "#6b7280" }}
+                />
                 {isSidebarOpen && (
                   <>
-                    <span className="font-medium">{item.name}</span>
-                    {isActive && <ChevronRight className="w-4 h-4 ml-auto opacity-50" />}
+                    <span
+                      className="font-medium text-sm"
+                      style={{ color: isActive ? "#ffffff" : "#9ca3af" }}
+                    >
+                      {item.name}
+                    </span>
+                    {isActive && (
+                      <ChevronRight
+                        className="w-3.5 h-3.5 ml-auto shrink-0"
+                        style={{ color: "#D81E44", opacity: 0.6 }}
+                      />
+                    )}
                   </>
                 )}
               </Link>
@@ -82,28 +121,40 @@ export default function BusinessLayout() {
           })}
         </nav>
 
-        <div className="p-4 border-t border-neutral-800 bg-neutral-950">
+        {/* User profile footer */}
+        <div
+          className="p-4 border-t"
+          style={{ borderColor: "rgba(255,255,255,0.07)", background: "hsl(20 10% 8%)" }}
+        >
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
-                className="w-full flex items-center gap-3 justify-start px-2 hover:bg-neutral-900 h-auto py-2"
+                className="w-full flex items-center gap-3 justify-start px-2 h-auto py-2 hover:bg-white/5 text-left"
               >
-                <Avatar className="h-9 w-9 border-2 border-neutral-700">
+                <Avatar className="h-9 w-9 shrink-0 border-2" style={{ borderColor: "#D81E44" }}>
                   <AvatarImage
-                    src={`https://ui-avatars.com/api/?name=${encodeURIComponent(business?.businessName || "B")}&background=171717&color=fff`}
+                    src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
+                      business?.businessName || "B"
+                    )}&background=D81E44&color=fff`}
                   />
-                  <AvatarFallback>B</AvatarFallback>
+                  <AvatarFallback style={{ background: "#D81E44", color: "#fff" }}>
+                    B
+                  </AvatarFallback>
                 </Avatar>
                 {isSidebarOpen && (
                   <div className="flex-1 text-left overflow-hidden">
-                    <p className="text-sm font-medium truncate text-white">
+                    <p className="text-sm font-semibold truncate text-white">
                       {business?.businessName || "Business"}
                     </p>
-                    <p className="text-xs text-neutral-400 truncate">{business?.email || ""}</p>
+                    <p className="text-[11px] truncate" style={{ color: "#6b7280" }}>
+                      {business?.email || ""}
+                    </p>
                   </div>
                 )}
-                {isSidebarOpen && <ChevronRight className="w-4 h-4 text-neutral-500 ml-auto" />}
+                {isSidebarOpen && (
+                  <ChevronRight className="w-4 h-4 ml-auto shrink-0" style={{ color: "#4b5563" }} />
+                )}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56" side="right" sideOffset={10}>
@@ -122,19 +173,23 @@ export default function BusinessLayout() {
         </div>
       </aside>
 
+      {/* ── Main content ── */}
       <div className="flex-1 flex flex-col min-h-0 overflow-hidden min-w-0">
         <header className="flex h-14 flex-shrink-0 items-center justify-between border-b bg-card px-4 shadow-sm sm:h-16 sm:px-6">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="shrink-0 text-muted-foreground hover:bg-muted"
+            className="shrink-0 text-muted-foreground hover:bg-wash"
           >
             {isSidebarOpen ? <Menu className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
           </Button>
           <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <span className="truncate text-xs text-muted-foreground sm:text-sm">
-              Welcome back, {business?.name || business?.businessName}
+              Welcome back,{" "}
+              <span className="font-medium text-foreground">
+                {business?.name || business?.businessName}
+              </span>
             </span>
           </div>
         </header>
