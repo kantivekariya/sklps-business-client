@@ -9,6 +9,8 @@ const createClient = (): AxiosInstance => {
   });
 
   client.interceptors.request.use((config) => {
+    // Calls that set their own Authorization (e.g. user-account calls) are left alone
+    if (config.headers.Authorization) return config;
     const businessToken = localStorage.getItem("businessToken");
     const adminToken = localStorage.getItem("token");
     // Use the sign-in that belongs to the area being used, so being signed in to
@@ -30,6 +32,12 @@ const createClient = (): AxiosInstance => {
 };
 
 const apiClient = createClient();
+
+/** Authorization header for the public user account (add business, pay, apply to jobs). */
+export const userAuthHeader = (): Record<string, string> => {
+  const token = localStorage.getItem("userToken");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
 
 export const api = Object.assign(
   {

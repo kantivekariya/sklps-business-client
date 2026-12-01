@@ -1,4 +1,4 @@
-import api from "@/services/api-client";
+import api, { userAuthHeader } from "@/services/api-client";
 import { API_ENDPOINTS } from "@/services/api-endpoints";
 
 /** Display only. The amount actually charged is set by the server (LISTING_FEE_PAISE). */
@@ -49,9 +49,11 @@ export const paymentService = {
     businessId: string,
     prefill: { name?: string; email?: string; contact?: string }
   ): Promise<PaymentOutcome> {
-    const { data: order } = await api.post<OrderResponse>(API_ENDPOINTS.PAYMENT_ORDER, {
-      businessId,
-    });
+    const { data: order } = await api.post<OrderResponse>(
+      API_ENDPOINTS.PAYMENT_ORDER,
+      { businessId },
+      { headers: userAuthHeader() }
+    );
     await loadCheckout();
     const Razorpay = window.Razorpay;
     if (!Razorpay) throw new Error("Payment window is unavailable");
@@ -68,7 +70,7 @@ export const paymentService = {
         theme: { color: "#D81E44" },
         handler: (result: CheckoutResult) => {
           api
-            .post(API_ENDPOINTS.PAYMENT_VERIFY, result)
+            .post(API_ENDPOINTS.PAYMENT_VERIFY, result, { headers: userAuthHeader() })
             .then(() => resolve("paid"))
             .catch(reject);
         },

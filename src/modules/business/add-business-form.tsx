@@ -1,5 +1,5 @@
 import { CheckCircle, Loader2, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { BUSINESS_TYPES, COUNTRIES, EMPLOYEE_COUNT_RANGES, flagEmoji } from "@/constants";
 import { useToast } from "@/hooks/use-toast";
+import { useUserAuth } from "@/modules/auth/user-auth-context";
 import { businessService } from "./business.service";
 import { LISTING_FEE_LABEL, paymentService } from "./payment.service";
 
@@ -63,6 +64,15 @@ export function AddBusinessForm() {
     setValue,
     formState: { errors },
   } = useForm();
+  const { user } = useUserAuth();
+
+  // Prefill the contact details from the logged-in account
+  useEffect(() => {
+    if (user) {
+      setValue("name", user.name);
+      setValue("email", user.email);
+    }
+  }, [user, setValue]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   // Business is saved as "Unpaid" until the listing fee is paid

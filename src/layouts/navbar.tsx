@@ -1,9 +1,10 @@
 import clsx from "clsx";
-import { Menu, PlusCircle, X } from "lucide-react";
+import { LogOut, Menu, PlusCircle, User, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
+import { useUserAuth } from "@/modules/auth/user-auth-context";
 
 const navLinks = [
   { name: "Home", path: "/" },
@@ -14,6 +15,7 @@ const navLinks = [
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const { pathname } = useLocation();
+  const { user, logout } = useUserAuth();
   const isActive = (path: string) => pathname === path;
 
   return (
@@ -54,6 +56,33 @@ export function Navbar() {
                 Business Login
               </Button>
             </Link>
+            {user ? (
+              <div className="flex items-center gap-1">
+                <span className="flex max-w-[140px] items-center gap-1.5 truncate px-2 text-[13px] font-medium text-foreground/80">
+                  <User className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="truncate">{user.name}</span>
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={logout}
+                  className="h-9 gap-1.5 rounded-md px-3 text-[13px] text-foreground/65 hover:text-foreground"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Log out
+                </Button>
+              </div>
+            ) : (
+              <Link to="/login">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-9 rounded-md px-4 text-[13px] font-medium text-foreground/65 hover:text-foreground"
+                >
+                  Log in
+                </Button>
+              </Link>
+            )}
             <Link to="/add-business">
               <Button size="sm" className="rounded-md font-semibold text-[13px] px-5 h-9 gap-1.5">
                 <PlusCircle className="h-3.5 w-3.5" />
@@ -95,6 +124,25 @@ export function Navbar() {
             </Link>
           ))}
           <div className="pt-2 flex flex-col gap-2">
+            {user ? (
+              <Button
+                variant="outline"
+                className="w-full rounded-md"
+                onClick={() => {
+                  logout();
+                  setIsOpen(false);
+                }}
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                Log out ({user.name})
+              </Button>
+            ) : (
+              <Link to="/login" onClick={() => setIsOpen(false)}>
+                <Button variant="outline" className="w-full rounded-md">
+                  Log in / Register
+                </Button>
+              </Link>
+            )}
             <Link to="/business-login" onClick={() => setIsOpen(false)}>
               <Button variant="outline" className="w-full rounded-md">
                 Business Login
