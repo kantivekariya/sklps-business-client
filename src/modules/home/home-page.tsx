@@ -11,32 +11,32 @@ import { homeService } from "./home.service";
 
 const TILES = [
   {
-    title: "Business Directory",
-    sub: "Browse all businesses",
+    title: "Directory",
+    sub: "Browse all",
     to: "/directory",
     icon: Building2,
-    gradient: "from-blue-500 to-blue-600",
+    tone: "bg-blue-50 text-blue-600",
   },
   {
     title: "Jobs",
-    sub: "Find or post openings",
+    sub: "Find or post",
     to: "/jobs",
     icon: Briefcase,
-    gradient: "from-slate-700 to-slate-900",
+    tone: "bg-amber-50 text-amber-600",
   },
   {
     title: "Real Estate",
-    sub: "Finest agents",
+    sub: "Agents & homes",
     to: "/directory?category=Real%20Estate",
     icon: Home,
-    gradient: "from-indigo-500 to-indigo-700",
+    tone: "bg-indigo-50 text-indigo-600",
   },
   {
     title: "Health",
-    sub: "Doctors & clinics",
+    sub: "Doctors, clinics",
     to: "/directory?category=Health",
     icon: HeartPulse,
-    gradient: "from-emerald-500 to-emerald-700",
+    tone: "bg-emerald-50 text-emerald-600",
   },
 ];
 
@@ -57,7 +57,7 @@ export default function HomePage() {
       <HeroSection />
 
       {/* List your business + quick tiles */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-6">
+      <section className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div className="relative flex min-h-[92px] items-center justify-between gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-accent via-white to-accent px-4 py-5 md:block md:min-h-0 md:p-8">
             <div className="relative z-10 min-w-0 flex-1 md:max-w-[70%] md:flex-none">
@@ -77,18 +77,23 @@ export default function HomePage() {
             <Building2 className="pointer-events-none absolute -bottom-3 -right-2 h-20 w-20 text-primary/15 md:-bottom-4 md:-right-4 md:h-40 md:w-40" />
           </div>
 
-          <div className="hidden grid-cols-2 gap-3 sm:grid-cols-4 md:grid">
-            {TILES.map(({ title, sub, to, icon: Icon, gradient }) => (
+          <div className="grid grid-cols-2 gap-3">
+            {TILES.map(({ title, sub, to, icon: Icon, tone }) => (
               <Link
                 key={title}
                 to={to}
-                className={`group relative flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br ${gradient} p-4 text-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl`}
+                className="group flex items-center gap-3 rounded-2xl border border-border bg-white p-3.5 transition-all hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-sm sm:p-4"
               >
-                <div className="relative z-10">
-                  <p className="text-sm font-extrabold uppercase leading-tight">{title}</p>
-                  <p className="mt-1 text-xs opacity-90">{sub}</p>
-                </div>
-                <Icon className="pointer-events-none absolute -bottom-2 -right-2 h-20 w-20 opacity-25 transition-transform duration-500 group-hover:scale-110" />
+                <span
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}
+                >
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold text-foreground">{title}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{sub}</span>
+                </span>
+                <ArrowRight className="hidden h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block" />
               </Link>
             ))}
           </div>
@@ -96,7 +101,7 @@ export default function HomePage() {
       </section>
 
       {/* Featured businesses */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-6">
+      <section className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-border bg-white p-5 sm:p-6">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-base font-bold text-foreground sm:text-lg">Featured Businesses</h2>
@@ -140,8 +145,8 @@ export default function HomePage() {
       <CategoryFilter />
 
       {/* Own a business? */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-6">
-        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-white p-6 sm:flex-row sm:items-center">
+      <section className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-white p-5 sm:flex-row sm:p-6 sm:items-center">
           <div>
             <h2 className="text-lg font-extrabold text-foreground">Own a business?</h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -159,7 +164,7 @@ export default function HomePage() {
       </section>
 
       {/* Need help? */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-10 pt-6">
+      <section className="mx-auto w-full max-w-7xl px-4 pb-10 pt-5 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 rounded-2xl border border-border bg-white p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <h2 className="text-base font-bold text-foreground sm:text-lg">

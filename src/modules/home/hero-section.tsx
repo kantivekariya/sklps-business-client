@@ -1,8 +1,13 @@
-import { MapPin, Search } from "lucide-react";
+import { BadgeCheck, MapPin, MessageCircle, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { directoryService } from "@/modules/directory/directory.service";
+
+const TRUST_POINTS = [
+  { icon: BadgeCheck, label: "Verified, admin-approved listings" },
+  { icon: MessageCircle, label: "Call or WhatsApp owners directly" },
+];
 
 export function HeroSection() {
   const [query, setQuery] = useState("");
@@ -29,9 +34,17 @@ export function HeroSection() {
   return (
     <section className="border-b border-border bg-white">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <h1 className="text-xl font-extrabold text-foreground sm:text-2xl">
-          Search <span className="text-primary">SKLPS Samaj</span> businesses near you
+        <h1 className="text-balance text-2xl font-extrabold leading-tight text-foreground sm:text-3xl">
+          Find trusted <span className="text-primary">SKLPS Samaj</span> businesses near you
         </h1>
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground sm:text-sm">
+          {TRUST_POINTS.map(({ icon: Icon, label }) => (
+            <li key={label} className="flex items-center gap-1.5">
+              <Icon className="h-4 w-4 text-primary" />
+              {label}
+            </li>
+          ))}
+        </ul>
 
         <form onSubmit={handleSearch} className="mt-5 flex flex-col gap-3 sm:flex-row">
           <div className="flex h-12 w-full items-center gap-2 rounded-md border border-border bg-white px-3 sm:w-52">
@@ -57,7 +70,7 @@ export function HeroSection() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by business, category or service"
+              placeholder="Search businesses, services…"
               className="h-11 w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
             <Button type="submit" size="sm" className="h-9 shrink-0 px-4">
