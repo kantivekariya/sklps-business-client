@@ -16,6 +16,7 @@ export interface Business {
   postalCode?: string;
   description: string;
   logoUrl?: string;
+  photos?: string[];
   mobile: string;
   whatsapp?: string;
   email: string;

@@ -1,4 +1,12 @@
-import { Briefcase, Building2, ChevronRight, LayoutDashboard, LogOut, Menu } from "lucide-react";
+import {
+  Briefcase,
+  Building2,
+  ChevronRight,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { PageSpinner } from "@/common/spinner";
@@ -19,6 +27,7 @@ const navItems = [
   { name: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
   { name: "Businesses", path: "/admin/businesses", icon: Building2 },
   { name: "Jobs", path: "/admin/jobs", icon: Briefcase },
+  { name: "Pages", path: "/admin/pages", icon: FileText },
 ];
 
 export default function AdminLayout() {
@@ -49,12 +58,12 @@ export default function AdminLayout() {
         className={`${
           isSidebarOpen ? "w-56 sm:w-64" : "w-16 sm:w-20"
         } h-dvh flex-shrink-0 transition-all duration-300 ease-in-out flex flex-col shadow-xl z-20`}
-        style={{ background: "#111318" }}
+        style={{ background: "hsl(20 10% 11%)" }}
       >
         {/* Logo + panel info — dark neutral header */}
         <div
           className="flex-shrink-0 flex flex-col items-center justify-center px-4 py-5 gap-2"
-          style={{ background: "#0a0c10" }}
+          style={{ background: "hsl(20 10% 8%)" }}
         >
           <Logo
             variant="dark"
@@ -69,7 +78,10 @@ export default function AdminLayout() {
               <p className="font-extrabold text-[15px] tracking-tight text-white leading-tight">
                 Admin Panel
               </p>
-              <p className="text-[10px] tracking-[0.18em] uppercase mt-0.5" style={{ color: "#6b7280" }}>
+              <p
+                className="text-[10px] tracking-[0.18em] uppercase mt-0.5"
+                style={{ color: "#6b7280" }}
+              >
                 SKLPS Community
               </p>
             </div>
@@ -93,7 +105,7 @@ export default function AdminLayout() {
                   isActive
                     ? {
                         background: "rgba(255,255,255,0.09)",
-                        borderLeft: "3px solid rgba(255,255,255,0.5)",
+                        borderLeft: "3px solid #D81E44",
                         paddingLeft: isSidebarOpen ? 9 : 9,
                       }
                     : { borderLeft: "3px solid transparent" }
@@ -127,7 +139,7 @@ export default function AdminLayout() {
         {/* User profile footer */}
         <div
           className="p-4 border-t"
-          style={{ borderColor: "rgba(255,255,255,0.07)", background: "#08090c" }}
+          style={{ borderColor: "rgba(255,255,255,0.07)", background: "hsl(20 10% 8%)" }}
         >
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -139,7 +151,7 @@ export default function AdminLayout() {
                   <AvatarImage
                     src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
                       admin?.name || "Admin"
-                    )}&background=1a1a2e&color=fff`}
+                    )}&background=2a2523&color=fff`}
                   />
                   <AvatarFallback>A</AvatarFallback>
                 </Avatar>
@@ -165,10 +177,7 @@ export default function AdminLayout() {
                 <Building2 className="mr-2 h-4 w-4" />
                 <span>Visit Site</span>
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={handleLogout}
-                className="text-red-600 focus:text-red-600"
-              >
+              <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600">
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Log out</span>
               </DropdownMenuItem>
@@ -184,14 +193,13 @@ export default function AdminLayout() {
             variant="ghost"
             size="icon"
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="shrink-0 text-muted-foreground hover:bg-muted"
+            className="shrink-0 text-muted-foreground hover:bg-wash"
           >
             {isSidebarOpen ? <Menu className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
           </Button>
           <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <span className="truncate text-xs text-muted-foreground sm:text-sm">
-              Welcome back,{" "}
-              <span className="font-medium text-foreground">{admin?.name}</span>
+              Welcome back, <span className="font-medium text-foreground">{admin?.name}</span>
             </span>
           </div>
         </header>

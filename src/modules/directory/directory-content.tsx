@@ -1,14 +1,14 @@
-import { LayoutGrid, Loader2, Search, SlidersHorizontal, X } from "lucide-react";
+import { LayoutGrid, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  FilterGroup,
+  FilterPanel,
+  OptionList,
+  ResultsBar,
+  SearchBar,
+} from "@/components/listing-filters";
+import { Button } from "@/components/ui/button";
 import { BusinessCard } from "@/modules/business/business-card";
 import type { Business } from "@/types";
 import { directoryService } from "./directory.service";
@@ -17,7 +17,7 @@ const PAGE_SIZE = 6;
 
 function SkeletonCard() {
   return (
-    <div className="bg-white rounded-2xl border border-border/60 overflow-hidden animate-pulse">
+    <div className="overflow-hidden rounded-xl border border-border bg-white animate-pulse">
       <div className="bg-muted" style={{ aspectRatio: "16/9" }} />
       <div className="p-4 space-y-3">
         <div className="h-4 bg-muted rounded w-3/4" />
@@ -52,11 +52,14 @@ export function DirectoryContent() {
     cities: [],
   });
 
-  const buildFilters = useCallback(() => ({
-    ...(categoryFilter && { category: categoryFilter }),
-    ...(cityFilter && { city: cityFilter }),
-    ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
-  }), [categoryFilter, cityFilter, debouncedSearch]);
+  const buildFilters = useCallback(
+    () => ({
+      ...(categoryFilter && { category: categoryFilter }),
+      ...(cityFilter && { city: cityFilter }),
+      ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
+    }),
+    [categoryFilter, cityFilter, debouncedSearch]
+  );
 
   // Initial / filter-change fetch — resets list
   const fetchInitial = useCallback(async () => {
@@ -74,7 +77,9 @@ export function DirectoryContent() {
     }
   }, [buildFilters]);
 
-  useEffect(() => { fetchInitial(); }, [fetchInitial]);
+  useEffect(() => {
+    fetchInitial();
+  }, [fetchInitial]);
 
   // Debounce search input
   useEffect(() => {
@@ -91,7 +96,10 @@ export function DirectoryContent() {
   }, [categoryFromUrl, cityFromUrl, searchFromUrl]);
 
   useEffect(() => {
-    directoryService.getMetaFilters().then(setFilterOptions).catch(() => {});
+    directoryService
+      .getMetaFilters()
+      .then(setFilterOptions)
+      .catch(() => {});
   }, []);
 
   const updateUrl = (category: string, city: string, search: string) => {
@@ -133,161 +141,125 @@ export function DirectoryContent() {
     navigate("/directory");
   };
 
-  const categories = [...new Set([...filterOptions.categories, categoryFilter].filter(Boolean))].sort();
+  const categories = [
+    ...new Set([...filterOptions.categories, categoryFilter].filter(Boolean)),
+  ].sort();
   const cities = [...new Set([...filterOptions.cities, cityFilter].filter(Boolean))].sort();
+  const activeCount = (categoryFilter ? 1 : 0) + (cityFilter ? 1 : 0);
   const hasActiveFilters = !!(searchTerm || categoryFilter || cityFilter);
   const hasMore = businesses.length < total;
 
+  const chips = [
+    ...(categoryFilter
+      ? [{ label: categoryFilter, onRemove: () => handleCategoryChange("") }]
+      : []),
+    ...(cityFilter ? [{ label: cityFilter, onRemove: () => handleCityChange("") }] : []),
+  ];
+
   return (
-    <>
-      {/* ── Filter bar ── */}
-      <div className="rounded-2xl border bg-white shadow-lg mb-8 overflow-hidden">
-        <div className="p-4 sm:p-5">
-          <div className="flex flex-col sm:flex-row gap-3">
-            {/* Search */}
-            <div className="relative flex-1 min-w-0">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Search businesses, categories, or keywords…"
-                className="w-full rounded-xl border border-input bg-muted/30 py-2.5 pl-10 pr-9 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && updateUrl(categoryFilter, cityFilter, searchTerm)}
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => { setSearchTerm(""); updateUrl(categoryFilter, cityFilter, ""); }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
+    <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <FilterPanel activeCount={activeCount} onClear={clearAll}>
+        <FilterGroup label="Category">
+          <OptionList
+            options={categories}
+            value={categoryFilter}
+            onChange={handleCategoryChange}
+            allLabel="All categories"
+          />
+        </FilterGroup>
+        <FilterGroup label="City">
+          <OptionList
+            options={cities}
+            value={cityFilter}
+            onChange={handleCityChange}
+            allLabel="All cities"
+          />
+        </FilterGroup>
+      </FilterPanel>
 
-            {/* Category */}
-            <div className="sm:w-48">
-              <Select value={categoryFilter || "__all__"} onValueChange={(v) => handleCategoryChange(v === "__all__" ? "" : v)}>
-                <SelectTrigger className="rounded-xl bg-muted/30 border-input h-[42px] text-sm">
-                  <SelectValue placeholder="All Categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__all__">All Categories</SelectItem>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+      <div className="min-w-0">
+        <SearchBar
+          value={searchTerm}
+          onChange={(v) => {
+            setSearchTerm(v);
+            if (!v) updateUrl(categoryFilter, cityFilter, "");
+          }}
+          onEnter={() => updateUrl(categoryFilter, cityFilter, searchTerm)}
+          placeholder="Search businesses, categories, or keywords…"
+        />
 
-            {/* City */}
-            <div className="sm:w-40">
-              <Select value={cityFilter || "__all__"} onValueChange={(v) => handleCityChange(v === "__all__" ? "" : v)}>
-                <SelectTrigger className="rounded-xl bg-muted/30 border-input h-[42px] text-sm">
-                  <SelectValue placeholder="All Cities" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__all__">All Cities</SelectItem>
-                  {cities.map((city) => (
-                    <SelectItem key={city} value={city}>{city}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </div>
-
-        {/* Active filters + result count bar */}
-        <div className="flex items-center justify-between px-5 py-2.5 bg-muted/30 border-t border-border/40">
-          <div className="flex items-center gap-2 flex-wrap">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-            {!loading && (
-              <span className="text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">{total}</span> business{total !== 1 ? "es" : ""} found
-              </span>
-            )}
-            {categoryFilter && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary text-[11px] font-medium px-2.5 py-0.5">
-                {categoryFilter}
-                <button type="button" onClick={() => handleCategoryChange("")} className="hover:text-primary/70">
-                  <X className="h-2.5 w-2.5" />
-                </button>
-              </span>
-            )}
-            {cityFilter && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary text-[11px] font-medium px-2.5 py-0.5">
-                {cityFilter}
-                <button type="button" onClick={() => handleCityChange("")} className="hover:text-primary/70">
-                  <X className="h-2.5 w-2.5" />
-                </button>
-              </span>
-            )}
-          </div>
+        <div className="mb-5 mt-4 flex flex-wrap items-center justify-between gap-2">
+          <ResultsBar
+            loading={loading}
+            total={total}
+            noun="business"
+            plural="businesses"
+            chips={chips}
+          />
           {hasActiveFilters && (
             <button
               type="button"
               onClick={clearAll}
-              className="text-[11px] text-muted-foreground hover:text-foreground font-medium transition-colors"
+              className="hidden text-xs font-medium text-muted-foreground hover:text-foreground sm:block"
             >
-              Clear all
+              Reset
             </button>
           )}
         </div>
-      </div>
 
-      {/* ── Grid ── */}
-      {loading ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: skeleton
-            <SkeletonCard key={i} />
-          ))}
-        </div>
-      ) : businesses.length > 0 ? (
-        <>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {businesses.map((business, i) => (
-              <BusinessCard key={business._id} business={business} index={i} />
+        {loading ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: skeleton
+              <SkeletonCard key={i} />
             ))}
           </div>
-
-          {/* ── Load more ── */}
-          {hasMore && (
-            <div className="mt-10 flex flex-col items-center gap-2">
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={handleLoadMore}
-                disabled={loadingMore}
-                className="rounded-full px-10 font-semibold"
-              >
-                {loadingMore ? (
-                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading…</>
-                ) : (
-                  `Load More Businesses (${total - businesses.length} remaining)`
-                )}
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                Showing {businesses.length} of {total} businesses
-              </p>
+        ) : businesses.length > 0 ? (
+          <>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {businesses.map((business, i) => (
+                <BusinessCard key={business._id} business={business} index={i} />
+              ))}
             </div>
-          )}
-        </>
-      ) : (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed bg-white py-24 text-center">
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-            <LayoutGrid className="h-7 w-7 text-muted-foreground" />
+
+            {hasMore && (
+              <div className="mt-10 flex flex-col items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={handleLoadMore}
+                  disabled={loadingMore}
+                  className="rounded-lg px-10 font-semibold"
+                >
+                  {loadingMore ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading…
+                    </>
+                  ) : (
+                    `Load more (${total - businesses.length} remaining)`
+                  )}
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  Showing {businesses.length} of {total} businesses
+                </p>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary/50 py-20 text-center">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent">
+              <LayoutGrid className="h-6 w-6 text-primary" />
+            </div>
+            <p className="mb-1 text-base font-semibold text-foreground">No businesses found</p>
+            <p className="mb-6 max-w-xs text-sm text-muted-foreground">
+              Try adjusting your search or filters to find what you are looking for.
+            </p>
+            <Button variant="outline" onClick={clearAll} className="rounded-lg px-6">
+              Clear all filters
+            </Button>
           </div>
-          <p className="text-base font-semibold text-foreground mb-1">No businesses found</p>
-          <p className="text-sm text-muted-foreground mb-6 max-w-xs">
-            Try adjusting your search or filters to find what you're looking for.
-          </p>
-          <Button variant="outline" onClick={clearAll} className="rounded-full px-6">
-            Clear all filters
-          </Button>
-        </div>
-      )}
-    </>
+        )}
+      </div>
+    </div>
   );
 }

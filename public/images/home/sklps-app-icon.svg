@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="sklps-app-icon-title"><title id="sklps-app-icon-title">SKLPS app icon</title>
   <rect width="512" height="512" rx="114" fill="#D81E44"></rect>
   <g transform="translate(256,256) scale(1.28) translate(-120,-120)">
     <g fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">

@@ -11,7 +11,15 @@ const createClient = (): AxiosInstance => {
   client.interceptors.request.use((config) => {
     const businessToken = localStorage.getItem("businessToken");
     const adminToken = localStorage.getItem("token");
-    const token = businessToken || adminToken;
+    // Use the sign-in that belongs to the area being used, so being signed in to
+    // both the admin and the business portal in one browser does not mix them up.
+    // Public pages keep the old behaviour (business token first).
+    const path = window.location.pathname;
+    const token = path.startsWith("/admin")
+      ? adminToken || businessToken
+      : path.startsWith("/business-dashboard")
+        ? businessToken || adminToken
+        : businessToken || adminToken;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

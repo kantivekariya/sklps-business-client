@@ -73,7 +73,7 @@ export function CategoryFilter() {
   }, []);
 
   return (
-    <section className="bg-white border-b py-10">
+    <section className="bg-white border-b border-border py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between mb-7">
           <div>
@@ -120,11 +120,8 @@ export function CategoryFilter() {
                   onClick={() => navigate(`/directory?category=${encodeURIComponent(cat.name)}`)}
                   className="group flex flex-col items-center gap-2 min-w-[72px] snap-start"
                 >
-                  <div
-                    className="flex h-14 w-14 items-center justify-center rounded-2xl transition-all duration-200 group-hover:scale-105"
-                    style={{ backgroundColor: `${cat.color}18` }}
-                  >
-                    <Icon className="h-6 w-6" style={{ color: cat.color }} />
+                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent transition-colors duration-200 group-hover:bg-primary">
+                    <Icon className="h-6 w-6 text-primary transition-colors duration-200 group-hover:text-white" />
                   </div>
                   <span className="text-[11px] font-medium text-muted-foreground group-hover:text-foreground text-center leading-tight transition-colors w-16 line-clamp-2">
                     {cat.name}

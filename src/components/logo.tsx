@@ -20,8 +20,8 @@ export function Logo({
   linkTo = "/",
   className = "",
 }: LogoProps) {
-  const textColor = variant === "dark" ? "#ffffff" : "#1a1a2e";
-  const taglineColor = variant === "dark" ? "rgba(255,255,255,0.65)" : "#FF385C";
+  const textColor = variant === "dark" ? "#ffffff" : "hsl(20 10% 11%)";
+  const taglineColor = variant === "dark" ? "rgba(255,255,255,0.65)" : "#D81E44";
 
   const content = (
     <div

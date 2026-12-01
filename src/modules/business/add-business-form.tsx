@@ -1,7 +1,7 @@
 import { CheckCircle, Loader2, X } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -132,11 +132,11 @@ export function AddBusinessForm() {
 
   if (submitSuccess) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
+      <div className="flex min-h-screen items-center justify-center bg-secondary px-4">
         <Card className="max-w-md w-full text-center">
           <CardHeader>
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10">
-              <CheckCircle className="h-10 w-10 text-emerald-600 dark:text-emerald-400" />
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent">
+              <CheckCircle className="h-10 w-10 text-primary" />
             </div>
             <CardTitle>Submission Successful!</CardTitle>
             <CardDescription>
@@ -154,19 +154,17 @@ export function AddBusinessForm() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/30 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-secondary/60 py-12 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <div className="mb-10 text-center">
-          <h1 className="text-3xl font-extrabold text-foreground">Add Your Business</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Add Your Business</h1>
           <p className="mt-2 text-muted-foreground">Join the SKLPS community business network.</p>
         </div>
 
-        <Card>
-          <CardHeader className="rounded-t-xl bg-primary text-primary-foreground">
+        <Card className="rounded-xl border border-border shadow-none">
+          <CardHeader className="rounded-t-xl border-b border-border bg-white">
             <CardTitle>Business Registration Form</CardTitle>
-            <CardDescription className="text-primary-foreground/90">
-              Please fill in all required fields accurately.
-            </CardDescription>
+            <CardDescription>Please fill in all required fields accurately.</CardDescription>
           </CardHeader>
 
           <CardContent className="p-8">
@@ -192,7 +190,10 @@ export function AddBusinessForm() {
                   <div className="space-y-2">
                     <Label htmlFor="mobileNumber">Mobile Number *</Label>
                     <div className="flex gap-2">
-                      <Select defaultValue="91" onValueChange={(v) => setValue("mobileDialCode", v)}>
+                      <Select
+                        defaultValue="91"
+                        onValueChange={(v) => setValue("mobileDialCode", v)}
+                      >
                         <SelectTrigger className="w-14 shrink-0 px-2 sm:w-[110px] sm:px-3">
                           <SelectValue />
                         </SelectTrigger>
@@ -226,7 +227,10 @@ export function AddBusinessForm() {
                   <div className="space-y-2">
                     <Label htmlFor="whatsappNumber">WhatsApp Number</Label>
                     <div className="flex gap-2">
-                      <Select defaultValue="91" onValueChange={(v) => setValue("whatsappDialCode", v)}>
+                      <Select
+                        defaultValue="91"
+                        onValueChange={(v) => setValue("whatsappDialCode", v)}
+                      >
                         <SelectTrigger className="w-14 shrink-0 px-2 sm:w-[110px] sm:px-3">
                           <SelectValue />
                         </SelectTrigger>
@@ -288,7 +292,11 @@ export function AddBusinessForm() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="country">Country *</Label>
-                    <Select onValueChange={(value) => setValue("country", value, { shouldValidate: true })}>
+                    <Select
+                      onValueChange={(value) =>
+                        setValue("country", value, { shouldValidate: true })
+                      }
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Select Country" />
                       </SelectTrigger>
@@ -300,7 +308,10 @@ export function AddBusinessForm() {
                         ))}
                       </SelectContent>
                     </Select>
-                    <input type="hidden" {...register("country", { required: "Country is required" })} />
+                    <input
+                      type="hidden"
+                      {...register("country", { required: "Country is required" })}
+                    />
                     {errors.country && (
                       <p className="text-xs text-destructive">
                         {(errors.country as { message?: string }).message}
@@ -522,6 +533,17 @@ export function AddBusinessForm() {
               </div>
 
               <div className="flex justify-end pt-6">
+                <p className="mb-3 text-xs text-muted-foreground">
+                  By submitting, you agree to our{" "}
+                  <Link to="/terms" className="font-medium text-primary hover:underline">
+                    Terms and Conditions
+                  </Link>{" "}
+                  and{" "}
+                  <Link to="/privacy" className="font-medium text-primary hover:underline">
+                    Privacy Policy
+                  </Link>
+                  . The details you enter will be shown on your public listing once approved.
+                </p>
                 <Button type="submit" disabled={isSubmitting} className="w-full md:w-auto">
                   {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Submit Business

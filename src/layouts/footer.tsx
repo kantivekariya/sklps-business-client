@@ -12,13 +12,18 @@ const LINKS = {
     { label: "Business Login", to: "/business-login" },
     { label: "Post a Job", to: "/business-dashboard/jobs/post" },
   ],
+  Legal: [
+    { label: "Terms and Conditions", to: "/terms" },
+    { label: "Privacy Policy", to: "/privacy" },
+    { label: "Support", to: "/support" },
+  ],
 };
 
 export function Footer() {
   return (
-    <footer className="bg-[#222222] text-neutral-300">
+    <footer className="bg-ink text-neutral-300">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-5">
           {/* Brand */}
           <div className="md:col-span-2">
             <div className="mb-4">
@@ -53,9 +58,15 @@ export function Footer() {
         <div className="mt-12 border-t border-neutral-700 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
           <p>© {new Date().getFullYear()} SKLPS Business Directory. All rights reserved.</p>
           <div className="flex gap-4">
-            <span className="hover:text-neutral-300 cursor-pointer transition-colors">Privacy</span>
-            <span className="hover:text-neutral-300 cursor-pointer transition-colors">Terms</span>
-            <span className="hover:text-neutral-300 cursor-pointer transition-colors">Support</span>
+            <Link to="/privacy" className="hover:text-neutral-300 transition-colors">
+              Privacy
+            </Link>
+            <Link to="/terms" className="hover:text-neutral-300 transition-colors">
+              Terms
+            </Link>
+            <Link to="/support" className="hover:text-neutral-300 transition-colors">
+              Support
+            </Link>
           </div>
         </div>
       </div>

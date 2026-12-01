@@ -4,42 +4,25 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Business } from "@/types";
 
-const CATEGORY_COLORS: Record<string, string> = {
-  "Food & Beverage": "#FF5A5F",
-  Health: "#FF385C",
-  "IT Services": "#3D71F8",
-  "Real Estate": "#00A699",
-  Finance: "#FC642D",
-  Education: "#00A699",
-  Retail: "#8CE071",
-  "Beauty & Care": "#FFC857",
-  Automotive: "#565A5C",
-  Construction: "#FC642D",
-  Diamond: "#3D71F8",
-  Agriculture: "#8CE071",
-  "Art & Design": "#FF5A5F",
-  "Event Planning": "#B4A0E5",
-  Hospitality: "#FFC857",
-  "Legal Services": "#565A5C",
-  Manufacturing: "#9B9B9B",
-  Marketing: "#FF385C",
-  Media: "#3D71F8",
-  Textile: "#B4A0E5",
-  Trading: "#00A699",
-  Transportation: "#565A5C",
-  Professional: "#3D71F8",
-};
-
 interface BusinessCardProps {
   business: Business;
   index?: number;
 }
 
 export function BusinessCard({ business, index = 0 }: BusinessCardProps) {
-  const { _id, businessName, name, category, city, description, logoUrl, mobile, whatsapp, yearsInBusiness } =
-    business;
+  const {
+    _id,
+    businessName,
+    name,
+    category,
+    city,
+    description,
+    logoUrl,
+    mobile,
+    whatsapp,
+    yearsInBusiness,
+  } = business;
   const [imgError, setImgError] = useState(false);
-  const color = CATEGORY_COLORS[category] ?? "#FF385C";
   const showPlaceholder = !logoUrl || imgError;
 
   return (
@@ -48,19 +31,17 @@ export function BusinessCard({ business, index = 0 }: BusinessCardProps) {
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: (index % 6) * 0.06 }}
       viewport={{ once: true }}
-      className="group flex flex-col bg-white rounded-2xl border border-border/60 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+      className="group flex flex-col bg-white rounded-xl border border-border overflow-hidden hover:shadow-md transition-shadow duration-200"
     >
       {/* ── Cover image ── */}
-      <Link to={`/directory/${_id}`} className="block relative overflow-hidden shrink-0" style={{ aspectRatio: "16/9" }}>
+      <Link
+        to={`/directory/${_id}`}
+        className="block relative overflow-hidden shrink-0"
+        style={{ aspectRatio: "16/9" }}
+      >
         {showPlaceholder ? (
-          <div
-            className="h-full w-full flex flex-col items-center justify-center gap-2"
-            style={{ background: `linear-gradient(135deg, ${color}18 0%, ${color}35 100%)` }}
-          >
-            <span
-              className="text-5xl font-black uppercase select-none"
-              style={{ color: `${color}70` }}
-            >
+          <div className="h-full w-full flex flex-col items-center justify-center gap-2 bg-muted">
+            <span className="text-5xl font-bold uppercase select-none text-primary/40">
               {businessName?.charAt(0) ?? "B"}
             </span>
           </div>
@@ -73,20 +54,14 @@ export function BusinessCard({ business, index = 0 }: BusinessCardProps) {
           />
         )}
 
-        {/* Bottom gradient for readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-
         {/* Category badge */}
-        <span
-          className="absolute top-3 left-3 inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold text-white shadow-sm"
-          style={{ backgroundColor: color }}
-        >
+        <span className="absolute top-3 left-3 inline-flex items-center rounded-md bg-ink px-2.5 py-1 text-[10px] font-semibold text-white">
           {category}
         </span>
 
         {/* Years in business */}
         {yearsInBusiness && (
-          <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/50 backdrop-blur-sm px-2 py-0.5 text-[10px] text-white/90">
+          <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-md bg-ink/80 px-2 py-0.5 text-[10px] text-white">
             <Clock className="h-2.5 w-2.5" />
             {yearsInBusiness}y
           </span>
@@ -100,7 +75,7 @@ export function BusinessCard({ business, index = 0 }: BusinessCardProps) {
             {businessName}
           </h3>
           <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
-            <MapPin className="h-3 w-3 shrink-0" style={{ color }} />
+            <MapPin className="h-3 w-3 shrink-0 text-primary" />
             <span className="truncate">{city || "Location N/A"}</span>
             {name && (
               <>
@@ -132,7 +107,7 @@ export function BusinessCard({ business, index = 0 }: BusinessCardProps) {
             <a
               href={`tel:${mobile}`}
               onClick={(e) => e.stopPropagation()}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold transition-colors bg-blue-50 text-blue-700 hover:bg-blue-100"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold transition-colors bg-secondary text-foreground hover:bg-wash"
             >
               <Phone className="h-3.5 w-3.5" />
               Call
@@ -142,7 +117,7 @@ export function BusinessCard({ business, index = 0 }: BusinessCardProps) {
             <a
               href={`tel:${mobile}`}
               onClick={(e) => e.stopPropagation()}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold transition-colors bg-blue-50 text-blue-700 hover:bg-blue-100"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold transition-colors bg-secondary text-foreground hover:bg-wash"
             >
               <Phone className="h-3.5 w-3.5" />
               Call

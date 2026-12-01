@@ -4,5 +4,7 @@ import type { Category } from "@/types";
 
 export const categoryService = {
   getCategories: () =>
-    api.get<Category[]>(API_ENDPOINTS.CATEGORIES).then((r) => (Array.isArray(r.data) ? r.data : [])),
+    api
+      .get<Category[]>(API_ENDPOINTS.CATEGORIES)
+      .then((r) => (Array.isArray(r.data) ? r.data : [])),
 };

@@ -18,7 +18,6 @@ const STAT_CONFIG = [
     desc: "Active members across the community network",
     suffix: "+",
     icon: Users,
-    accent: "#FF385C",
   },
   {
     key: "totalBusinesses" as const,
@@ -26,7 +25,6 @@ const STAT_CONFIG = [
     desc: "Verified businesses ready to connect",
     suffix: "",
     icon: Building2,
-    accent: "#00A699",
   },
   {
     key: "totalCategories" as const,
@@ -34,7 +32,6 @@ const STAT_CONFIG = [
     desc: "Industries represented in our directory",
     suffix: "",
     icon: Briefcase,
-    accent: "#3D71F8",
   },
 ];
 
@@ -42,9 +39,8 @@ export function StatsSection({ stats, loading }: StatsSectionProps) {
   return (
     <section className="bg-white py-12 border-b border-border/30">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
         {/* Section label */}
-        <p className="text-center text-[11px] font-bold tracking-[0.22em] uppercase text-muted-foreground/50 mb-8">
+        <p className="text-center text-[11px] font-bold tracking-[0.22em] uppercase text-muted-foreground mb-8">
           Community at a glance
         </p>
 
@@ -56,20 +52,11 @@ export function StatsSection({ stats, loading }: StatsSectionProps) {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1, duration: 0.4, ease: "easeOut" }}
               viewport={{ once: true }}
-              className="relative rounded-2xl border border-border/60 bg-white overflow-hidden p-6 flex items-start gap-4 hover:shadow-md transition-shadow duration-300 group"
+              className="relative rounded-xl border border-border bg-white p-6 flex items-start gap-4"
             >
-              {/* Left accent strip */}
-              <div
-                className="absolute left-0 top-0 bottom-0 w-[3px] rounded-l-2xl"
-                style={{ background: s.accent }}
-              />
-
               {/* Icon */}
-              <div
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110"
-                style={{ background: `${s.accent}15` }}
-              >
-                <s.icon className="h-5 w-5" style={{ color: s.accent }} strokeWidth={1.8} />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-accent">
+                <s.icon className="h-5 w-5 text-primary" strokeWidth={1.8} />
               </div>
 
               {/* Text */}
@@ -82,10 +69,7 @@ export function StatsSection({ stats, loading }: StatsSectionProps) {
                   </>
                 ) : (
                   <>
-                    <p
-                      className="text-3xl sm:text-[2rem] font-black leading-none"
-                      style={{ color: s.accent }}
-                    >
+                    <p className="text-3xl sm:text-[2rem] font-bold leading-none text-foreground">
                       <AnimatedCounter value={stats[s.key]} />
                       {s.suffix}
                     </p>

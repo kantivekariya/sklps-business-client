@@ -18,12 +18,8 @@ export function Navbar() {
 
   return (
     <nav className="bg-white border-b border-border sticky top-0 z-50">
-      {/* Primary colour accent strip at top */}
-      <div className="h-[3px] w-full" style={{ background: "linear-gradient(90deg, #FF385C 0%, #FC642D 100%)" }} />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between" style={{ minHeight: 88 }}>
-
           {/* ── Logo ── */}
           <div className="shrink-0 py-2">
             <Logo iconSize={72} />
@@ -38,8 +34,8 @@ export function Navbar() {
                 className={clsx(
                   "px-4 py-2.5 rounded-full text-[13.5px] font-medium transition-all",
                   isActive(link.path)
-                    ? "text-primary bg-primary/8 font-semibold"
-                    : "text-foreground/60 hover:text-foreground hover:bg-muted"
+                    ? "text-primary bg-accent font-semibold"
+                    : "text-foreground/60 hover:text-foreground hover:bg-wash"
                 )}
               >
                 {link.name}
@@ -59,10 +55,7 @@ export function Navbar() {
               </Button>
             </Link>
             <Link to="/add-business">
-              <Button
-                size="sm"
-                className="rounded-full font-semibold text-[13px] px-5 h-9 gap-1.5"
-              >
+              <Button size="sm" className="rounded-full font-semibold text-[13px] px-5 h-9 gap-1.5">
                 <PlusCircle className="h-3.5 w-3.5" />
                 Add Business
               </Button>
@@ -74,7 +67,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-full text-foreground/60 hover:text-foreground hover:bg-muted transition-colors"
+              className="p-2 rounded-full text-foreground/60 hover:text-foreground hover:bg-wash transition-colors"
               aria-label="Toggle menu"
             >
               {isOpen ? <X size={21} /> : <Menu size={21} />}
@@ -95,7 +88,7 @@ export function Navbar() {
                 "block px-4 py-2.5 rounded-xl text-sm font-medium transition-colors",
                 isActive(link.path)
                   ? "bg-primary/10 text-primary"
-                  : "text-foreground/65 hover:bg-muted hover:text-foreground"
+                  : "text-foreground/65 hover:bg-wash hover:text-foreground"
               )}
             >
               {link.name}

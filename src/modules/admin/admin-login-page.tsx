@@ -50,17 +50,19 @@ export default function AdminLoginPage() {
 
   return (
     <div className="flex h-screen overflow-hidden">
-      {/* Left branding panel — coral/red brand gradient */}
+      {/* Left branding panel */}
       <div
         className="hidden lg:flex lg:w-1/2 flex-col justify-between text-white p-12"
-        style={{ background: "linear-gradient(150deg, #FF385C 0%, #FC642D 100%)" }}
+        style={{ background: "hsl(20 10% 11%)" }}
       >
         {/* Top: logo + panel name */}
         <div className="flex flex-col items-start gap-3">
           <Logo variant="dark" iconSize={64} showTagline={false} linkTo={false} />
           <div>
             <p className="text-xl font-extrabold tracking-tight leading-tight">Admin Panel</p>
-            <p className="text-[11px] text-white/65 tracking-[0.18em] uppercase mt-0.5">SKLPS Community</p>
+            <p className="text-[11px] text-white/65 tracking-[0.18em] uppercase mt-0.5">
+              SKLPS Community
+            </p>
           </div>
         </div>
 

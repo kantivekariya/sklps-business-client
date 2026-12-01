@@ -46,12 +46,12 @@ export default function BusinessLayout() {
         className={`${
           isSidebarOpen ? "w-56 sm:w-64" : "w-16 sm:w-20"
         } h-dvh flex-shrink-0 transition-all duration-300 ease-in-out flex flex-col shadow-xl z-20`}
-        style={{ background: "#0f1117" }}
+        style={{ background: "hsl(20 10% 11%)" }}
       >
-        {/* Logo + portal info — coral/red brand gradient header */}
+        {/* Logo + portal info — dark header */}
         <div
           className="flex-shrink-0 flex flex-col items-center justify-center px-4 py-5 gap-2"
-          style={{ background: "linear-gradient(150deg, #FF385C 0%, #FC642D 100%)" }}
+          style={{ background: "hsl(20 10% 8%)" }}
         >
           <Logo
             variant="dark"
@@ -89,8 +89,8 @@ export default function BusinessLayout() {
                 style={
                   isActive
                     ? {
-                        background: "rgba(255,56,92,0.15)",
-                        borderLeft: "3px solid #FF385C",
+                        background: "rgba(216,30,68,0.18)",
+                        borderLeft: "3px solid #D81E44",
                         paddingLeft: isSidebarOpen ? 9 : 9,
                       }
                     : { borderLeft: "3px solid transparent" }
@@ -98,7 +98,7 @@ export default function BusinessLayout() {
               >
                 <item.icon
                   className="w-5 h-5 shrink-0"
-                  style={{ color: isActive ? "#FF385C" : "#6b7280" }}
+                  style={{ color: isActive ? "#D81E44" : "#6b7280" }}
                 />
                 {isSidebarOpen && (
                   <>
@@ -111,7 +111,7 @@ export default function BusinessLayout() {
                     {isActive && (
                       <ChevronRight
                         className="w-3.5 h-3.5 ml-auto shrink-0"
-                        style={{ color: "#FF385C", opacity: 0.6 }}
+                        style={{ color: "#D81E44", opacity: 0.6 }}
                       />
                     )}
                   </>
@@ -124,7 +124,7 @@ export default function BusinessLayout() {
         {/* User profile footer */}
         <div
           className="p-4 border-t"
-          style={{ borderColor: "rgba(255,255,255,0.07)", background: "#080b10" }}
+          style={{ borderColor: "rgba(255,255,255,0.07)", background: "hsl(20 10% 8%)" }}
         >
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -132,13 +132,13 @@ export default function BusinessLayout() {
                 variant="ghost"
                 className="w-full flex items-center gap-3 justify-start px-2 h-auto py-2 hover:bg-white/5 text-left"
               >
-                <Avatar className="h-9 w-9 shrink-0 border-2" style={{ borderColor: "#FF385C" }}>
+                <Avatar className="h-9 w-9 shrink-0 border-2" style={{ borderColor: "#D81E44" }}>
                   <AvatarImage
                     src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
                       business?.businessName || "B"
-                    )}&background=FF385C&color=fff`}
+                    )}&background=D81E44&color=fff`}
                   />
-                  <AvatarFallback style={{ background: "#FF385C", color: "#fff" }}>
+                  <AvatarFallback style={{ background: "#D81E44", color: "#fff" }}>
                     B
                   </AvatarFallback>
                 </Avatar>
@@ -164,10 +164,7 @@ export default function BusinessLayout() {
                 <Building2 className="mr-2 h-4 w-4" />
                 <span>Visit Site</span>
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={handleLogout}
-                className="text-red-600 focus:text-red-600"
-              >
+              <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600">
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Log out</span>
               </DropdownMenuItem>
@@ -183,7 +180,7 @@ export default function BusinessLayout() {
             variant="ghost"
             size="icon"
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="shrink-0 text-muted-foreground hover:bg-muted"
+            className="shrink-0 text-muted-foreground hover:bg-wash"
           >
             {isSidebarOpen ? <Menu className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
           </Button>

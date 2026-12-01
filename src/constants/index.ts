@@ -53,9 +53,7 @@ export interface CountryOption {
 
 /** Converts an ISO 3166-1 alpha-2 code (e.g. "IN") to its flag emoji. */
 export const flagEmoji = (iso2: string): string =>
-  iso2
-    .toUpperCase()
-    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
+  iso2.toUpperCase().replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
 
 // ISO-ordered list of countries with international calling codes, used for the
 // business registration form's country + phone country-code selects.
