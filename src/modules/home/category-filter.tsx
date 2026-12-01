@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpen,
@@ -73,60 +72,48 @@ export function CategoryFilter() {
   }, []);
 
   return (
-    <section className="bg-white border-b border-border py-10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-7">
-          <div>
-            <h2 className="text-2xl font-bold text-foreground">Browse by Category</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Explore businesses across every industry
-            </p>
-          </div>
+    <section className="mx-auto w-full max-w-7xl px-4 py-6">
+      <div className="rounded-2xl border border-border bg-white p-5 sm:p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-base font-bold text-foreground sm:text-lg">Popular Categories</h2>
           <button
             type="button"
             onClick={() => navigate("/directory")}
-            className="text-sm font-semibold text-primary underline-offset-2 hover:underline hidden sm:block"
+            className="text-xs font-semibold text-primary hover:underline"
           >
-            View all
+            View all →
           </button>
         </div>
 
         {loading ? (
-          <div className="flex gap-6 overflow-hidden pb-2">
-            {Array.from({ length: 8 }).map((_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: skeleton placeholders
-              <div key={i} className="flex flex-col items-center gap-2 min-w-[72px]">
-                <div className="h-14 w-14 rounded-2xl bg-muted animate-pulse" />
-                <div className="h-3 w-12 rounded bg-muted animate-pulse" />
-              </div>
+          <div className="flex gap-3 overflow-hidden">
+            {["a", "b", "c", "d", "e", "f", "g", "h"].map((key) => (
+              <div
+                key={key}
+                className="h-[84px] w-[84px] shrink-0 animate-pulse rounded-xl bg-muted md:h-[104px] md:w-[104px]"
+              />
             ))}
           </div>
         ) : (
           <div
             ref={scrollRef}
-            className="flex gap-6 overflow-x-auto pb-2 snap-x snap-mandatory"
+            className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 pt-1 sm:-mx-6 sm:px-6"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            {categories.map((cat, i) => {
+            {categories.map((cat) => {
               const Icon = ICON_MAP[cat.icon] ?? Store;
               return (
-                <motion.button
+                <button
                   key={cat.id}
                   type="button"
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.02, duration: 0.3 }}
-                  viewport={{ once: true }}
                   onClick={() => navigate(`/directory?category=${encodeURIComponent(cat.name)}`)}
-                  className="group flex flex-col items-center gap-2 min-w-[72px] snap-start"
+                  className="group flex h-[84px] w-[84px] shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-secondary/60 p-2 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-accent md:h-[104px] md:w-[104px]"
                 >
-                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent transition-colors duration-200 group-hover:bg-primary">
-                    <Icon className="h-6 w-6 text-primary transition-colors duration-200 group-hover:text-white" />
-                  </div>
-                  <span className="text-[11px] font-medium text-muted-foreground group-hover:text-foreground text-center leading-tight transition-colors w-16 line-clamp-2">
+                  <Icon className="h-6 w-6 text-primary md:h-7 md:w-7" />
+                  <span className="line-clamp-2 text-center text-[11px] font-medium leading-tight text-foreground/80 group-hover:text-foreground">
                     {cat.name}
                   </span>
-                </motion.button>
+                </button>
               );
             })}
           </div>
